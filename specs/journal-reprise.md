@@ -38,3 +38,14 @@
 - Vérification de validité JSON sur les 8 fichiers `package.json` / `tsconfig*.json` : **OK**.
 - **Non exécutés dans cet environnement (sans accès Internet)** : `npm install --save-exact phaser@4.3.0 -w packages/client`, génération de `package-lock.json`, `npm ls phaser`, `npm run typecheck`, `npm test` (Vitest) et `npm run test:e2e` (Playwright).
 - **Dépôt distant** : ces 24 fichiers (23 nouveaux + `specs/journal-reprise.md` mis à jour) sont produits localement et non encore poussés sur `main`.
+
+## Lot 2 — Moteur pédagogique pur, révisions espacées et profil Dys/TDAH (2026-12-29)
+
+### 1. Livrables créés localement
+- `packages/shared/src/pedagogy/engine.ts` : moteur pur indépendant de Phaser 4 avec horloge (`Clock`) et graines (`createSeededRng`) injectables, phases d'exercices fermés, distinction stricte `aide_acces` vs `indice_pedagogique`, hypothèse paramétrable 8/10 + réussite différée, paliers `J+1, 3, 7, 14, 30, 60` avec plafonnement au retour, observations séparées pour productions ouvertes (sans note automatique), parcours sans collecte et bilan adulte (`buildAdultReport`).
+- `packages/client/src/core/accessibility.ts` : profils d'âge (`cp`, `ce1_ce2`, `cm1_cm2`), preset Dys/TDAH, application DOM (taille >= 20 px, interligne >= 1,5, mode calme, réduction des mouvements, alternative au glisser-déposer).
+- `packages/shared/test/pedagogy.test.ts` : tests Vitest couvrant changement de date, absence prolongée (+90 j), plafonnement au retour, parcours sans collecte, graines et distinction aide d'accès / indice pédagogique.
+
+### 2. Limites observées
+- Tests Vitest non encore exécutés dans le sandbox (sans accès Internet pour `npm install`).
+- Fichiers produits localement et non encore publiés sur `main`.
