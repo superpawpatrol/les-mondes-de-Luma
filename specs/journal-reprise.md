@@ -25,3 +25,16 @@
 
 ### 5. Prochain jalon
 - Initialiser le monorepo / socle technique (Node.js LTS, Vite, TypeScript strict, `npm install --save-exact phaser@4.3.0`, Fastify, Zod, SQLite, Vitest, Playwright) dans ce même dépôt, vérifier `npm ls phaser`, puis exécuter `node scripts/verifier-couverture.mjs`.
+
+## Lot 1 — Socle modulaire Phaser 4, API Fastify/SQLite et tests (2026-12-29)
+
+### 1. Livrables créés localement
+- Workspace racine : `package.json`, `tsconfig.base.json`, `README.md`, `scripts/verifier-phaser.mjs`, `docs/brancher-un-jeu.md`, `e2e/startup.spec.ts`.
+- `@luma/shared` : schémas Zod partagés (`SettingsSchema`, `ContentVersionSchema`, `SessionCreateSchema`, `AttemptSubmitSchema`, `BackupPayloadSchema`).
+- `@luma/server` : migrations SQLite (`src/db/migrations.ts`), persistance transactionnelle idempotente avec révision optimiste, politique sans journal individuel pour modules sensibles et restauration validée avec copie de sécurité (`src/db/store.ts`), API Fastify protégée par code admin et limitée à `127.0.0.1` par défaut (`src/app.ts`, `src/index.ts`), tests Vitest (`test/server.test.ts`).
+- `@luma/client` : `package.json` verrouillé sur `"phaser": "4.3.0"`, `index.html` sémantique sans CDN, registre des jeux (`src/core/registry.ts`), audio `fr-FR` local (`src/core/audio.ts`), exemple technique hors bilan Phaser 4 (`src/scenes/DemoLumaScene.ts`, `src/main.ts`).
+
+### 2. Contrôles réellement exécutés et limites
+- Vérification de validité JSON sur les 8 fichiers `package.json` / `tsconfig*.json` : **OK**.
+- **Non exécutés dans cet environnement (sans accès Internet)** : `npm install --save-exact phaser@4.3.0 -w packages/client`, génération de `package-lock.json`, `npm ls phaser`, `npm run typecheck`, `npm test` (Vitest) et `npm run test:e2e` (Playwright).
+- **Dépôt distant** : ces 24 fichiers (23 nouveaux + `specs/journal-reprise.md` mis à jour) sont produits localement et non encore poussés sur `main`.

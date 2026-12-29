@@ -1,0 +1,68 @@
+import { z } from 'zod';
+
+export const SettingsSchema = z.object({
+  fontSizePx: z.number().int().min(18).max(32).default(20),
+  lineHeight: z.number().min(1.4).max(2.0).default(1.5),
+  letterSpacingEm: z.number().min(0).max(0.2).default(0),
+  calmMode: z.boolean().default(false),
+  reducedMotion: z.boolean().default(false),
+  soundEnabled: z.boolean().default(true),
+  audioRate: z.number().min(0.7).max(1.2).default(1.0),
+});
+export type Settings = z.infer<typeof SettingsSchema>;
+
+export const ContentVersionSchema = z.object({
+  contentId: z.string().min(1),
+  version: z.string().min(1),
+  objectiveId: z.string().min(1),
+  sensitiveModule: z.boolean().default(false),
+  horsBilan: z.boolean().default(false),
+});
+export type ContentVersion = z.infer<typeof ContentVersionSchema>;
+
+export const SessionCreateSchema = z.object({
+  gameId: z.string().min(1),
+  objectiveId: z.string().min(1),
+  seed: z.string().min(1),
+  horsBilan: z.boolean().default(false),
+  sensitiveModule: z.boolean().default(false),
+});
+
+export const AttemptSubmitSchema = z.object({
+  idempotencyKey: z.string().min(8),
+  expectedVersion: z.number().int().min(1),
+  challengeIndex: z.number().int().min(0).max(4),
+  outcome: z.enum(['autonome', 'aidee', 'correction_montree']),
+  answerPayload: z.record(z.unknown()).optional(),
+});
+export type AttemptSubmit = z.infer<typeof AttemptSubmitSchema>;
+
+export const BackupPayloadSchema = z.object({
+  schemaVersion: z.literal(1),
+  exportedAt: z.string().datetime(),
+  settings: SettingsSchema,
+  sessions: z.array(z.object({
+    id: z.string().min(1),
+    gameId: z.string().min(1),
+    objectiveId: z.string().min(1),
+    seed: z.string().min(1),
+    status: z.enum(['active', 'paused', 'completed']),
+    version: z.number().int().min(1),
+    horsBilan: z.boolean(),
+    sensitiveModule: z.boolean(),
+    updatedAt: z.string(),
+  })),
+  attempts: z.array(z.object({
+    idempotencyKey: z.string().min(8),
+    sessionId: z.string().min(1),
+    challengeIndex: z.number().int().min(0).max(4),
+    outcome: z.enum(['autonome', 'aidee', 'correction_montree']),
+    createdAt: z.string(),
+  })),
+  revisions: z.array(z.object({
+    objectiveId: z.string().min(1),
+    nextReviewAt: z.string(),
+    intervalDays: z.number().int().min(1),
+  })),
+});
+export type BackupPayload = z.infer<typeof BackupPayloadSchema>;

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Les Mondes de Luma</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, sans-serif; font-size: 20px; line-height: 1.5; }
+      body { margin: 0; background: #f5f7fb; color: #1a2233; }
+      main { max-width: 960px; margin: 0 auto; padding: 1rem; }
+      #luma-stage { width: 100%; min-height: 360px; border-radius: 12px; overflow: hidden; }
+      .controls { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+      button { font-size: 1rem; padding: 0.75rem 1.25rem; border-radius: 10px; border: 2px solid #1a2233; background: #fff; cursor: pointer; }
+      button:focus-visible { outline: 4px solid #005fcc; outline-offset: 2px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Les Mondes de Luma</h1>
+      <div id="luma-stage" aria-label="Scène 2D du jeu"></div>
+      <section id="luma-dom-panel" aria-live="polite" class="controls"></section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
