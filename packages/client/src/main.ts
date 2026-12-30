@@ -61,6 +61,19 @@ function getStepsForClass(cls: ClasseInfo): J01StepSpec[] {
 
 const app = document.getElementById('app')!;
 
+// Squelette persistant : le conteneur Phaser n'est jamais détruit ni déplacé lors des mises à jour DOM
+app.innerHTML = `
+  <div id="hud-top"></div>
+  <section class="scene-stage" aria-label="Scène du port de Luma">
+    <div id="phaser-root"></div>
+    <button class="floating-help-btn" id="btn-help-top">💡 Aide illustrée</button>
+  </section>
+  <div id="hud-bottom"></div>
+`;
+
+const hudTop = document.getElementById('hud-top')!;
+const hudBottom = document.getElementById('hud-bottom')!;
+
 let classeActive: ClasseInfo = CLASSES[0]!;
 let steps: J01StepSpec[] = getStepsForClass(classeActive);
 let currentIdx = 0;
@@ -72,7 +85,6 @@ let feedback = '';
 let feedbackKind: 'ok' | 'err' | '' = '';
 let showHelp = false;
 let phaserScene: J01UnCoffreDixSacsScene | null = null;
-let phaserCanvas: HTMLCanvasElement | null = null;
 
 function currentStep(): J01StepSpec {
   return steps[currentIdx] ?? steps[0]!;
@@ -156,6 +168,11 @@ function validate(): void {
   syncScene();
 }
 
+document.getElementById('btn-help-top')?.addEventListener('click', () => {
+  showHelp = !showHelp;
+  render();
+});
+
 function render(): void {
   const ch = currentStep();
   const total = cargoValue(cargo);
@@ -164,7 +181,7 @@ function render(): void {
 
   document.body.classList.toggle('mode-calme', modeCalme);
 
-  app.innerHTML = `
+  hudTop.innerHTML = `
     <header class="topbar">
       <div class="brand-box">
         ${LUMA_SVG}
@@ -198,12 +215,9 @@ function render(): void {
         <button class="btn-pause-top" id="btn-pause-top" aria-label="Mettre en pause">⏸</button>
       </div>
     </header>
+  `;
 
-    <section class="scene-stage" aria-label="Scène du port de Luma">
-      <div id="phaser-root"></div>
-      <button class="floating-help-btn" id="btn-help-top">💡 Aide illustrée</button>
-    </section>
-
+  hudBottom.innerHTML = `
     <section class="luma-dialogue" aria-live="polite">
       ${LUMA_SVG}
       <div class="speech-bubble">
@@ -259,12 +273,7 @@ function render(): void {
     </main>
   `;
 
-  const root = document.getElementById('phaser-root')!;
-  if (phaserCanvas && phaserCanvas.parentElement !== root) {
-    root.appendChild(phaserCanvas);
-  }
-
-  app.querySelectorAll<HTMLButtonElement>('.class-tab').forEach((btn) => {
+  hudTop.querySelectorAll<HTMLButtonElement>('.class-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
       const found = CLASSES.find((c) => c.code === btn.dataset.cls);
       if (found) selectClass(found);
@@ -285,7 +294,6 @@ function render(): void {
 
   document.getElementById('btn-validate')?.addEventListener('click', validate);
   document.getElementById('btn-help')?.addEventListener('click', () => { showHelp = !showHelp; render(); });
-  document.getElementById('btn-help-top')?.addEventListener('click', () => { showHelp = !showHelp; render(); });
   document.getElementById('btn-tts')?.addEventListener('click', () => speak(ch.aideAudio));
   document.getElementById('btn-skip')?.addEventListener('click', () => {
     currentIdx = (currentIdx + 1) % steps.length;
@@ -329,8 +337,7 @@ const game = new Phaser.Game({
   transparent: false,
   backgroundColor: '#5bc0f8',
   scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
+    mode: Phaser.Scale.NONE,
   },
   audio: {
     noAudio: true,
@@ -340,6 +347,5 @@ const game = new Phaser.Game({
 
 game.events.once('ready', () => {
   phaserScene = scene;
-  phaserCanvas = game.canvas;
   syncScene();
 });
