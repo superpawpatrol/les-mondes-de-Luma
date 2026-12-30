@@ -41,15 +41,19 @@
 - Commit `a7bf9bb2642c554fd425a89422f575ce4c7a9b0b` : `specs/audit-j01-recette-par-classe.md`.
 
 ## Lot 13 — J01 • L’Archipel des Nombres — Jalon 1.0 : Livraison v1.0 partielle (2026-12-30)
+- Commit `5bcc5d9ca540f64ccfe8de77ed6e9bc78415add5` : `docs/fiches/j01-fiche-parent.md`, `scripts/pack-release.mjs`, `README.md`.
+
+## Lot 14 — Packaging ZIP, scripts OS (Windows/Debian 13) et rapport S01 / plateformes (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `docs/fiches/j01-fiche-parent.md` : fiche familiale complète (missions CP–CM2, rôle de l'adulte, interprétation du bilan sans diagnostic, limites).
-- `scripts/pack-release.mjs` : script multi-plateforme (Windows & Debian 13) d'assemblage de l'archive versionnée `luma-j01-v1.0.0`.
-- `README.md` : guide complet d'installation propre, lancement hors ligne, tests, export/restauration SQLite et assemblage de release.
+- `install.bat`, `start.bat` (Windows : séparation explicite installation connectée / démarrage hors Internet).
+- `install.sh`, `start.sh`, `deploy/luma.service.example` (Debian 13 + exemple `systemd`).
+- `CHANGELOG.md` (journal des versions).
+- `specs/rapport-couverture-et-plateformes.md` (rapprochement S01 sans pourcentage global inventé + rapport honnête des plateformes non encore testées).
+- `scripts/pack-release.mjs` (génération du ZIP `dist-release/luma-j01-v1.0.0.zip`).
 
-### 2. Écarts explicites (statut : version 1.0 partielle)
-- Exécution finale de `npm ci`, `npm run typecheck`, `npm test`, `npm run test:e2e` et `node scripts/pack-release.mjs` à confirmer sur hôte Windows et Debian 13 (en ligne puis hors ligne).
-- Sélecteur visuel multi-classes (CP–CM2 + 5 passerelles) à brancher dans `packages/client/src/games/j01/mountJ01Dom.ts`.
+### 2. Limites observées
+- Aucun test ni génération de ZIP exécuté dans cet environnement distant ; validation réelle requise sur Windows et Debian 13.
 
 ### 3. Prochain jalon
-- **Démarrage J02** (ou finalisation du sélecteur UI multi-classes J01 sur demande).
+- Exécuter `install.bat` / `install.sh`, `npm test`, `npm run test:e2e` et `node scripts/pack-release.mjs` sur hôte Windows et Debian 13, puis engager **J02**.

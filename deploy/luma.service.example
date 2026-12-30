@@ -1,0 +1,22 @@
+# Exemple d'unite systemd pour Debian 13 — Les Mondes de Luma
+# Copier vers /etc/systemd/system/luma.service puis adapter WorkingDirectory et User.
+# Par defaut, ecoute sur la boucle locale (127.0.0.1). Pour le reseau familial prive,
+# definir HOST=0.0.0.0 et proteger l'acces par pare-feu local (ufw/nftables).
+
+[Unit]
+Description=Les Mondes de Luma (serveur educatif local hors Internet)
+After=network.target
+
+[Service]
+Type=simple
+User=luma
+WorkingDirectory=/opt/les-mondes-de-Luma
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

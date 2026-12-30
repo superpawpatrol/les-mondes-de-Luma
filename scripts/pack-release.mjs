@@ -1,12 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execSync } from 'node:child_process';
 
 const root = process.cwd();
-const outDir = path.join(root, 'dist-release', 'luma-j01-v1.0.0');
+const releaseName = 'luma-j01-v1.0.0';
+const releaseBase = path.join(root, 'dist-release');
+const outDir = path.join(releaseBase, releaseName);
+const zipPath = path.join(releaseBase, `${releaseName}.zip`);
+
 const entries = [
   'package.json',
   'package-lock.json',
   'README.md',
+  'CHANGELOG.md',
+  'install.bat',
+  'start.bat',
+  'install.sh',
+  'start.sh',
+  'deploy',
   'packages',
   'specs',
   'docs',
@@ -15,6 +26,7 @@ const entries = [
 ];
 
 fs.rmSync(outDir, { recursive: true, force: true });
+fs.rmSync(zipPath, { force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
 for (const entry of entries) {
@@ -27,4 +39,13 @@ for (const entry of entries) {
   }
 }
 
-console.log(`Archive prête dans : ${outDir}`);
+if (process.platform === 'win32') {
+  execSync(
+    `powershell -NoProfile -Command "Compress-Archive -Path '${outDir}\\*' -DestinationPath '${zipPath}' -Force"`,
+    { stdio: 'inherit' }
+  );
+} else {
+  execSync(`zip -r "${zipPath}" "${releaseName}"`, { cwd: releaseBase, stdio: 'inherit' });
+}
+
+console.log(`Archive ZIP générée : ${zipPath}`);
