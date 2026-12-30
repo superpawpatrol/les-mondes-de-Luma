@@ -38,13 +38,18 @@
 - Commit `7604f25bc24771bf14b759cc30c59c1ff7a0e23a` : `passerelles.ts`, tests Vitest d'immutabilité du niveau courant.
 
 ## Lot 12 — J01 • L’Archipel des Nombres — Jalon 0.9 : Audit et recette par classe (2026-12-30)
+- Commit `a7bf9bb2642c554fd425a89422f575ce4c7a9b0b` : `specs/audit-j01-recette-par-classe.md`.
+
+## Lot 13 — J01 • L’Archipel des Nombres — Jalon 1.0 : Livraison v1.0 partielle (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `specs/audit-j01-recette-par-classe.md` : rapport d'audit complet par classe (`CP`, `CE1`, `CE2`, `CM1`, `CM2`, `6e`) avec traçabilité BO → code → tests → modalité de preuve → état réel, vérification de la règle prioritaire, contrôles transversaux et besoins de validation humaine.
+- `docs/fiches/j01-fiche-parent.md` : fiche familiale complète (missions CP–CM2, rôle de l'adulte, interprétation du bilan sans diagnostic, limites).
+- `scripts/pack-release.mjs` : script multi-plateforme (Windows & Debian 13) d'assemblage de l'archive versionnée `luma-j01-v1.0.0`.
+- `README.md` : guide complet d'installation propre, lancement hors ligne, tests, export/restauration SQLite et assemblage de release.
 
-### 2. Limites observées
-- Exécution finale de `npm run typecheck`, `npm test` et `npm run test:e2e` à confirmer sur l'hôte Windows et Debian 13.
-- Branchement du sélecteur multi-classes CP–CM2 dans `mountJ01Dom.ts` à finaliser.
+### 2. Écarts explicites (statut : version 1.0 partielle)
+- Exécution finale de `npm ci`, `npm run typecheck`, `npm test`, `npm run test:e2e` et `node scripts/pack-release.mjs` à confirmer sur hôte Windows et Debian 13 (en ligne puis hors ligne).
+- Sélecteur visuel multi-classes (CP–CM2 + 5 passerelles) à brancher dans `packages/client/src/games/j01/mountJ01Dom.ts`.
 
 ### 3. Prochain jalon
-- **Clôture J01 & démarrage J02** : après confirmation verte des tests sur hôte Windows/Debian 13, ouvrir le cadrage du jeu suivant (`J02`).
+- **Démarrage J02** (ou finalisation du sélecteur UI multi-classes J01 sur demande).
