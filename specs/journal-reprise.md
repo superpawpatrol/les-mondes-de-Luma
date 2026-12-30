@@ -68,14 +68,8 @@
 - Commit `e8761828a54d60519a62d27ad544a3a3c98c562e` : `cm2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CM2.
 
 ## Lot 22 — J02 • Le Royaume des Calculs — Jalon 0.8 : Les cinq passerelles (2026-12-30)
+- Commit `119c98ce2efe9f95e06ef4b96b77388bb15c17e9` : `passerelles.ts`, tests Vitest d'immutabilité.
 
-### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j02/passerelles.ts` : les 5 passerelles facultatives (`CP→CE1`, `CE1→CE2`, `CE2→CM1`, `CM1→CM2`, `CM2→6e`) avec manipulation guidée, essai inédit, retour immédiat, `horsBilan: true` et immutabilité du bilan de la classe courante.
-- `packages/shared/src/index.ts` : exports `J02_PASSERELLES` et `executerPasserelleJ02`.
-- `packages/shared/test/j02.passerelles.test.ts` : tests Vitest prouvant l’isolation du bilan courant et le retour libre vers la classe d’origine.
-
-### 2. Limites observées
-- Aucun test exécuté dans cet environnement distant ; validation locale requise (`npm test`).
-
-### 3. Prochain jalon
-- **J02 — Jalon 0.9** : Audit et recette par classe (CP à CM2 + 5 passerelles) puis **Jalon 1.0** (livraison v1.0 J01+J02).
+## Lot 23 — J02 • Le Royaume des Calculs — Jalon 0.9 : Audit et recette par classe (2026-12-30)
+- `specs/audit-j02-recette-par-classe.md` : rapport d’audit complet objectif par objectif (CP à 6e + 5 passerelles), vérification de la règle spécifique J02, contrôles transversaux et limites / besoins de validation humaine.
+- Prochain jalon : **J02 — Jalon 1.0** : Livraison v1.0 J02 (fiche parent, README, CHANGELOG, packaging ZIP).
