@@ -21,6 +21,7 @@ import { J01UnCoffreDixSacsScene } from './scenes/J01UnCoffreDixSacsScene';
 import { J02AtelierComplementsScene } from './scenes/J02AtelierComplementsScene';
 import './styles.css';
 
+type ScreenMode = 'accueil' | 'jeu';
 type GameId = 'J01' | 'J02';
 
 interface ClasseInfo {
@@ -64,6 +65,16 @@ const LUMA_SVG = `
   <path d="M34 57 Q40 63 46 57 L43 65 L40 61 L37 65 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.4"/>
 </svg>`;
 
+const COMPASS_SVG = `
+<svg class="map-compass" width="84" height="84" viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="50" cy="50" r="38" fill="none" stroke="#7c532e" stroke-width="3"/>
+  <polygon points="50,12 58,48 50,42 42,48" fill="#b45309"/>
+  <polygon points="50,88 58,52 50,58 42,52" fill="#7c532e"/>
+  <polygon points="12,50 48,42 42,50 48,58" fill="#7c532e"/>
+  <polygon points="88,50 52,42 58,50 52,58" fill="#7c532e"/>
+  <text x="50" y="9" text-anchor="middle" font-size="11" font-weight="bold" fill="#4e2b0d">N</text>
+</svg>`;
+
 function getJ01StepsForClass(cls: ClasseInfo): J01StepSpec[] {
   return cls.code === 'CP' ? buildCpMission(cls.seed) : buildCe1Mission(cls.seed);
 }
@@ -80,19 +91,27 @@ function getJ02StepsForClass(cls: ClasseInfo): J02StepSpec[] {
 const app = document.getElementById('app')!;
 
 app.innerHTML = `
-  <div id="hud-top"></div>
-  <section class="scene-stage" aria-label="Scène de jeu Luma">
-    <div id="phaser-root"></div>
-    <button class="floating-help-btn" id="btn-help-top">💡 Aide illustrée</button>
-  </section>
-  <div id="hud-bottom"></div>
+  <div id="home-shell"></div>
+  <div id="game-shell" class="is-hidden">
+    <div id="hud-top"></div>
+    <section class="scene-stage" aria-label="Scène de jeu Luma">
+      <div id="phaser-root"></div>
+      <button class="floating-help-btn" id="btn-help-top">💡 Aide illustrée</button>
+    </section>
+    <div id="hud-bottom"></div>
+  </div>
 `;
 
+const homeShell = document.getElementById('home-shell')!;
+const gameShell = document.getElementById('game-shell')!;
 const hudTop = document.getElementById('hud-top')!;
 const hudBottom = document.getElementById('hud-bottom')!;
 
+let ecranActif: ScreenMode = 'accueil';
 let jeuActif: GameId = 'J01';
 let classeActive: ClasseInfo = CLASSES[1]!; // CE1 par défaut
+let sonActive = true;
+let showParentInfo = false;
 
 // État J01
 let j01Steps: J01StepSpec[] = getJ01StepsForClass(classeActive);
@@ -149,19 +168,32 @@ function syncScene(): void {
 }
 
 function speak(text: string): void {
-  if (!('speechSynthesis' in window)) return;
+  if (!sonActive || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'fr-FR';
   window.speechSynthesis.speak(u);
 }
 
-function selectGame(gameId: GameId): void {
-  if (jeuActif === gameId) return;
+function launchGame(gameId: GameId, cls?: ClasseInfo): void {
+  if (cls) {
+    classeActive = cls;
+    j01Steps = getJ01StepsForClass(cls);
+    j01Idx = 0;
+    cargo = { ...currentJ01Step().cargoInitial };
+    phareAllume = false;
+    j02Steps = getJ02StepsForClass(cls);
+    j02Idx = 0;
+    j02Strategie = '';
+    j02Reponse = '';
+    j02AutomateActif = false;
+  }
+  ecranActif = 'jeu';
   jeuActif = gameId;
   feedback = '';
   feedbackKind = '';
   showHelp = false;
+
   if (phaserGame) {
     if (gameId === 'J02') {
       phaserGame.scene.stop('J01UnCoffreDixSacsScene');
@@ -173,6 +205,14 @@ function selectGame(gameId: GameId): void {
   }
   render();
   setTimeout(syncScene, 50);
+}
+
+function goHome(): void {
+  ecranActif = 'accueil';
+  feedback = '';
+  feedbackKind = '';
+  showHelp = false;
+  render();
 }
 
 function selectClass(cls: ClasseInfo): void {
@@ -192,7 +232,7 @@ function selectClass(cls: ClasseInfo): void {
   feedbackKind = '';
   showHelp = false;
   render();
-  syncScene();
+  if (ecranActif === 'jeu') syncScene();
 }
 
 function adjustCargo(field: keyof Cargo, delta: number): void {
@@ -294,13 +334,153 @@ document.getElementById('btn-help-top')?.addEventListener('click', () => {
   render();
 });
 
+function renderHome(): void {
+  const totalEtoiles = j01Idx + j02AutomatesRepares;
+  const pct = Math.min(100, Math.round((totalEtoiles / 10) * 100));
+
+  homeShell.innerHTML = `
+    <header class="home-topbar">
+      <div class="profile-card" aria-label="Profil local anonyme">
+        <div class="profile-badge" aria-hidden="true">🧭</div>
+        <div class="profile-meta">
+          <span class="profile-name">Aventurier Luma</span>
+          <div class="profile-bar-wrap">
+            <span>⭐</span>
+            <div class="profile-track"><div class="profile-fill" style="width:${pct}%"></div></div>
+            <span>${totalEtoiles} / 10</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-emblem">
+        ${LUMA_SVG}
+        <div class="brand-logo" aria-label="Les Mondes de Luma">
+          <span class="line1">LES MONDES</span>
+          <span class="line2">
+            <span class="de-word">DE</span>
+            <span class="l-letter l-l">L</span><span class="l-letter l-u">U</span><span class="l-letter l-m">M</span><span class="l-letter l-a">A</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="home-actions-top">
+        <button class="parchment-btn" id="home-btn-calme">😌 Mode calme : ${modeCalme ? 'Activé' : 'Désactivé'}</button>
+      </div>
+    </header>
+
+    <main class="parchment-scroll" aria-label="Carte des mondes jouables">
+      <div class="map-banner">SÉLECTIONNE TON AVENTURE !</div>
+
+      ${showParentInfo ? `<div class="help-drawer" role="region" aria-label="Informations parents">
+        <strong>Espace Parents :</strong> Profil 100 % local et anonyme, sans Internet après installation, sans chronomètre ni pénalité.
+        Les fiches imprimables pour le travail sur papier sont disponibles dans <code>docs/fiches/</code>.
+      </div>` : ''}
+
+      <div class="map-canvas">
+        <article class="world-island">
+          <div class="island-art">
+            <div class="island-icon" aria-hidden="true">🏝️</div>
+            <div class="island-title-plaque">
+              <h2>J01 • L’Archipel des Nombres</h2>
+              <p>Numération • CP à CM2</p>
+            </div>
+          </div>
+          <p class="island-desc">
+            Compose et échange des cristaux, sacs et coffres pour comprendre les unités, dizaines, centaines, grands nombres et décimaux.
+          </p>
+          <div class="island-classes" role="group" aria-label="Choisir la classe pour J01">
+            ${CLASSES.map((c) => `<button class="island-class-chip ${c.code === classeActive.code ? 'selected' : ''}" data-home-cls="${c.code}">${c.code}</button>`).join('')}
+          </div>
+          <button class="play-gold-btn" id="play-j01">▶ JOUER À L’ARCHIPEL (${classeActive.code})</button>
+        </article>
+
+        <article class="world-island">
+          <div class="island-art">
+            <div class="island-icon" aria-hidden="true">⚙️</div>
+            <div class="island-title-plaque">
+              <h2>J02 • Le Royaume des Calculs</h2>
+              <p>Calcul mental, posé & stratégies • CP à CM2</p>
+            </div>
+          </div>
+          <p class="island-desc">
+            Répare des automates en choisissant ta stratégie (38 + 20 + 5 ou 40 + 23), explore les tables, les lots et l’ordre de grandeur.
+          </p>
+          <div class="island-classes" role="group" aria-label="Choisir la classe pour J02">
+            ${CLASSES.map((c) => `<button class="island-class-chip ${c.code === classeActive.code ? 'selected' : ''}" data-home-cls="${c.code}">${c.code}</button>`).join('')}
+          </div>
+          <button class="play-gold-btn" id="play-j02">▶ JOUER AUX CALCULS (${classeActive.code})</button>
+        </article>
+
+        <article class="world-island coming-soon" aria-disabled="true">
+          <div class="island-art">
+            <div class="island-icon" aria-hidden="true">🗺️</div>
+            <div class="island-title-plaque">
+              <h2>J03 • Prochain Monde</h2>
+              <p>En préparation</p>
+            </div>
+          </div>
+          <p class="island-desc">
+            De nouvelles îles éducatives rejoindront bientôt la carte de Luma.
+          </p>
+          <button class="play-gold-btn" disabled>⏳ BIENTÔT DISPONIBLE</button>
+        </article>
+
+        ${COMPASS_SVG}
+      </div>
+    </main>
+
+    <footer class="home-bottombar">
+      <div class="home-bottom-group">
+        <span class="parchment-btn" style="cursor:default;">🧭 Niveau actif : ${classeActive.code}</span>
+      </div>
+      <div class="home-bottom-group">
+        <button class="parchment-btn" id="home-btn-son">🔊 Son : ${sonActive ? 'Activé' : 'Désactivé'}</button>
+        <button class="parchment-btn" id="home-btn-parents">❓ Aide / Parents</button>
+      </div>
+    </footer>
+  `;
+
+  homeShell.querySelectorAll<HTMLButtonElement>('[data-home-cls]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const found = CLASSES.find((c) => c.code === btn.dataset.homeCls);
+      if (found) selectClass(found);
+    });
+  });
+
+  document.getElementById('play-j01')?.addEventListener('click', () => launchGame('J01', classeActive));
+  document.getElementById('play-j02')?.addEventListener('click', () => launchGame('J02', classeActive));
+  document.getElementById('home-btn-calme')?.addEventListener('click', () => {
+    modeCalme = !modeCalme;
+    render();
+  });
+  document.getElementById('home-btn-son')?.addEventListener('click', () => {
+    sonActive = !sonActive;
+    render();
+  });
+  document.getElementById('home-btn-parents')?.addEventListener('click', () => {
+    showParentInfo = !showParentInfo;
+    render();
+  });
+}
+
 function render(): void {
+  document.body.classList.toggle('mode-calme', modeCalme);
+  document.body.classList.toggle('home-screen', ecranActif === 'accueil');
+
+  if (ecranActif === 'accueil') {
+    homeShell.classList.remove('is-hidden');
+    gameShell.classList.add('is-hidden');
+    renderHome();
+    return;
+  }
+
+  homeShell.classList.add('is-hidden');
+  gameShell.classList.remove('is-hidden');
+
   const stepsLen = jeuActif === 'J01' ? j01Steps.length : j02Steps.length;
   const activeIdx = jeuActif === 'J01' ? j01Idx : j02Idx;
   const progressPct = Math.round(((activeIdx + 1) / stepsLen) * 100);
   const stars = '★'.repeat(activeIdx + 1) + '☆'.repeat(stepsLen - activeIdx - 1);
-
-  document.body.classList.toggle('mode-calme', modeCalme);
 
   hudTop.innerHTML = `
     <header class="topbar">
@@ -316,11 +496,12 @@ function render(): void {
       </div>
 
       <nav class="class-ribbon" aria-label="Choix du jeu et de la classe">
+        <button class="class-tab" id="btn-home-top">🗺 Carte</button>
         <button class="class-tab ${jeuActif === 'J01' ? 'active' : ''}" data-game="J01" aria-pressed="${jeuActif === 'J01'}">
-          <span>🏝 J01 · Archipel</span>
+          <span>🏝 J01</span>
         </button>
         <button class="class-tab ${jeuActif === 'J02' ? 'active' : ''}" data-game="J02" aria-pressed="${jeuActif === 'J02'}">
-          <span>⚙️ J02 · Calculs</span>
+          <span>⚙️ J02</span>
         </button>
         ${CLASSES.map((c) => {
           const active = c.code === classeActive.code;
@@ -396,7 +577,7 @@ function render(): void {
           <div class="footer-pills">
             <button class="mini-pill" id="btn-calme">😌 Mode calme : ${modeCalme ? 'activé' : 'désactivé'}</button>
             <button class="mini-pill" id="btn-accompagnee">👥 Version accompagnée</button>
-            <button class="mini-pill" id="btn-reset">🗺 Recommencer</button>
+            <button class="mini-pill" id="btn-reset">🗺 Retour à la carte</button>
           </div>
         </footer>
       </main>
@@ -462,7 +643,7 @@ function render(): void {
           <div class="footer-pills">
             <button class="mini-pill" id="btn-calme">😌 Mode calme : ${modeCalme ? 'activé' : 'désactivé'}</button>
             <button class="mini-pill" id="btn-accompagnee">👥 Calcul posé (adulte)</button>
-            <button class="mini-pill" id="btn-reset">🗺 Recommencer</button>
+            <button class="mini-pill" id="btn-reset">🗺 Retour à la carte</button>
           </div>
         </footer>
       </main>
@@ -497,10 +678,11 @@ function render(): void {
     });
   }
 
+  document.getElementById('btn-home-top')?.addEventListener('click', goHome);
   hudTop.querySelectorAll<HTMLButtonElement>('[data-game]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const g = btn.dataset.game as GameId | undefined;
-      if (g) selectGame(g);
+      if (g) launchGame(g);
     });
   });
 
@@ -531,7 +713,7 @@ function render(): void {
   };
   document.getElementById('btn-pause')?.addEventListener('click', onPause);
   document.getElementById('btn-pause-top')?.addEventListener('click', onPause);
-  document.getElementById('btn-reset')?.addEventListener('click', () => selectClass(classeActive));
+  document.getElementById('btn-reset')?.addEventListener('click', goHome);
 }
 
 render();

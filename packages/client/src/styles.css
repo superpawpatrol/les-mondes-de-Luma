@@ -28,7 +28,7 @@ body {
 body {
   font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--ink);
-  line-height: 1.4;
+  line-height: 1.5;
   background: linear-gradient(
     180deg,
     #4fb6f5 0%,
@@ -41,7 +41,23 @@ body {
   background-attachment: fixed;
 }
 
-body.mode-calme {
+body.home-screen {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #a97c50 0px,
+      #a97c50 66px,
+      #7c532e 66px,
+      #7c532e 70px,
+      #b5875a 70px,
+      #b5875a 138px,
+      #7c532e 138px,
+      #7c532e 142px
+    );
+}
+
+body.mode-calme,
+body.home-screen.mode-calme {
   background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 72%, #f5ebd6 100%);
 }
 
@@ -57,7 +73,324 @@ body.mode-calme {
   gap: 8px;
 }
 
-/* ===== BARRE SUPERIEURE ===== */
+.is-hidden {
+  display: none !important;
+}
+
+/* ===== PAGE D'ACCUEIL — CARTE PARCHEMIN ===== */
+#home-shell {
+  width: 100%;
+  max-width: 1460px;
+  margin: 0 auto;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--parchment);
+  border: 3px solid var(--wood-dark);
+  border-radius: 16px;
+  padding: 6px 14px 6px 8px;
+  box-shadow: 0 4px 0 rgba(59, 36, 18, 0.35);
+}
+
+.profile-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #dbeafe;
+  border: 2.5px solid var(--wood-mid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profile-name {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.profile-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.profile-track {
+  width: 96px;
+  height: 11px;
+  border-radius: 999px;
+  background: #e5d5b5;
+  border: 1.5px solid var(--wood-mid);
+  overflow: hidden;
+}
+
+.profile-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #facc15, #f59e0b);
+}
+
+.home-emblem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #b88248, #8c5a2b);
+  border: 4px dashed #e9c98d;
+  box-shadow: 0 6px 14px rgba(45, 24, 8, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.28);
+}
+
+.home-actions-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.parchment-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 13px;
+  border: 3px solid var(--wood-dark);
+  background: linear-gradient(180deg, #fffdf7 0%, #f3e2c0 100%);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(59, 36, 18, 0.35);
+}
+
+.parchment-btn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #faebd0 100%);
+  transform: translateY(-1px);
+}
+
+/* Grand parchemin central */
+.parchment-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  background: linear-gradient(180deg, #f7e6c4 0%, #ecd2a4 100%);
+  border: 4px solid var(--wood-dark);
+  border-radius: 26px;
+  padding: 18px 26px 22px;
+  box-shadow:
+    0 14px 28px rgba(45, 24, 8, 0.42),
+    inset 0 0 0 8px rgba(255, 250, 238, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.map-banner {
+  align-self: center;
+  background: linear-gradient(180deg, #fff7e0, #eed29c);
+  border: 3px solid var(--wood-mid);
+  border-radius: 12px;
+  padding: 6px 26px;
+  font-size: 1.08rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  box-shadow: 0 3px 0 rgba(59, 36, 18, 0.25);
+}
+
+.map-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  border-radius: 18px;
+  border: 3px solid #b58952;
+  background:
+    radial-gradient(circle at 20% 35%, rgba(255, 255, 255, 0.24) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.2) 0%, transparent 45%),
+    linear-gradient(180deg, #74c4e4 0%, #5bb2d6 55%, #6bc2e2 100%);
+  padding: 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 20px;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+body.mode-calme .map-canvas {
+  background: #e0f2fe;
+}
+
+.world-island {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(180deg, #fffaf0 0%, #f5e4c2 100%);
+  border: 3.5px solid var(--wood-dark);
+  border-radius: 22px;
+  padding: 16px 18px;
+  box-shadow: 0 8px 18px rgba(15, 55, 95, 0.26);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.world-island.coming-soon {
+  opacity: 0.82;
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+  border-style: dashed;
+}
+
+.island-art {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.island-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fef3c7, #fde68a);
+  border: 3px solid var(--wood-mid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  flex: 0 0 auto;
+}
+
+.island-title-plaque {
+  background: linear-gradient(180deg, #9a612c, #734419);
+  border: 2.5px solid #4e2b0d;
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: #fffbeb;
+  flex: 1;
+}
+
+.island-title-plaque h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.2;
+}
+
+.island-title-plaque p {
+  margin: 3px 0 0;
+  font-size: 0.8rem;
+  color: #fde68a;
+  line-height: 1.25;
+}
+
+.island-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.island-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.island-class-chip {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  border: 2px solid var(--wood-mid);
+  background: #fffdf7;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.island-class-chip.selected {
+  background: linear-gradient(180deg, var(--gold-top), var(--gold-bot));
+  border-color: #b45309;
+  color: #451a03;
+}
+
+.play-gold-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 18px;
+  border-radius: 14px;
+  border: 3px solid #92400e;
+  background: linear-gradient(180deg, #ffe566 0%, #f59e0b 100%);
+  color: #451a03;
+  font-family: inherit;
+  font-size: 1.02rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #92400e, inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+
+.play-gold-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.play-gold-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.map-compass {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  z-index: 1;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.home-bottombar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.home-bottom-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ===== BARRE SUPERIEURE (EN JEU) ===== */
 .topbar {
   display: flex;
   align-items: center;
@@ -132,7 +465,6 @@ body.mode-calme {
 .brand-logo .l-m { color: #ffd93d; transform: rotate(-2deg); }
 .brand-logo .l-a { color: #4ade80; transform: rotate(3deg); }
 
-/* Ruban bois des classes CP..CM2 */
 .class-ribbon {
   display: flex;
   align-items: center;
@@ -156,6 +488,7 @@ body.mode-calme {
   font-weight: 900;
   font-size: 0.95rem;
   color: #ffffff;
+  background: linear-gradient(180deg, #64748b, #475569);
   cursor: pointer;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 2px 0 rgba(59, 36, 18, 0.35);
@@ -185,7 +518,6 @@ body.mode-calme {
   color: #78350f;
 }
 
-/* Bloc Mission + Pause à droite */
 .mission-hud {
   display: flex;
   align-items: center;
@@ -250,7 +582,7 @@ body.mode-calme {
   box-shadow: 0 3px 0 rgba(59, 36, 18, 0.25);
 }
 
-/* ===== SCENE PHASER FULL HD RESPONSIVE (SANS ROGNAGE) ===== */
+/* ===== SCENE PHASER FULL HD RESPONSIVE ===== */
 .scene-stage {
   position: relative;
   width: 100%;
@@ -492,18 +824,23 @@ button.mini-pill {
 }
 
 button:focus-visible,
+input:focus-visible,
 select:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
-/* ===== RESPONSIVE TABLETTE & MOBILE ===== */
 @media (max-width: 900px) {
   #app {
     padding: 8px 10px 12px;
   }
-  .topbar {
+  .topbar,
+  .home-topbar,
+  .home-bottombar {
     justify-content: center;
+  }
+  .parchment-scroll {
+    padding: 14px 12px;
   }
   .luma-dialogue {
     margin-top: 2px;
