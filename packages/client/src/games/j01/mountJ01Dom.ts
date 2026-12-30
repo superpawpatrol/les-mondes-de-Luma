@@ -30,7 +30,7 @@ function loadResumeState(): J01ResumeState {
     version: 1,
     missionId: 'j01-ce1-un-coffre-dix-sacs',
     stepIndex: 0,
-    cargo: { ...steps[0].cargoInitial },
+    cargo: { ...steps[0]!.cargoInitial },
     phareAllume: false,
     modeAccompagne: false,
     suiviAutorise: true,
