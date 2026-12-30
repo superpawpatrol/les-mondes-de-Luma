@@ -171,3 +171,13 @@ export {
   genererForgeGroupesCp,
   genererMoteurVerifierCp,
 } from './games/j02/cpParcours.js';
+export {
+  type J02Ce2Period,
+  type ModeCalculCe2,
+  type J02Ce2TableItem,
+  type J02Ce2MoteurItem,
+  maxForJ02Ce2Period,
+  genererAtelierComplementsCe2,
+  genererForgeTablesCe2,
+  genererMoteurComparerCe2,
+} from './games/j02/ce2Parcours.js';
