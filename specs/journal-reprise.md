@@ -20,12 +20,20 @@
 - Correctifs TypeScript strict publiés : `2c3c90b`, `cd2c89d`, `88a68bf`.
 
 ## Lot 6 — Audit et remédiation Plateforme & J01 (2026-12-30)
+- Commit `1220f2fc5a15a7e855820dd9b2b4d2ee251ff0fa` : `specs/audit-j01-plateforme.md`.
+
+## Lot 7 — J01 • L’Archipel des Nombres — Jalon 0.4 : Parcours CP complet (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `specs/audit-j01-plateforme.md` : rapport d'audit actualisé avec tableau avant/après classé par impact (blocage, exactitude, protection de l'enfant, perte de progression, accessibilité/finition) et liste des observations humaines requises.
+- `packages/shared/src/games/j01/cpParcours.ts` : parcours CP complet (P1 ≤ 30, P2 ≤ 59, P3–P5 ≤ 100), entrée orale sans lecture autonome exigée, mission 5 étapes autour de `47` et `100`, générateurs reproductibles pour « Le phare des écritures » (dont zone `60–99`) et « La rivière graduée » (piste jusqu'à 100).
+- `packages/shared/src/index.ts` : réexport de `cpParcours.js`.
+- `packages/shared/test/j01.cpParcours.test.ts` : tests Vitest couvrant 1 000 tirages reproductibles, cas limites `0`, `47`, `100` et cas ambigu `3d 17u`.
+- `docs/fiches/j01-cp-fiche-imprimable.md` : fiche imprimable CP avec critères observables hors écran.
+- `e2e/j01-cp-parcours.spec.ts` : test Playwright vérifiant l'interface accessible CP/CE1.
 
 ### 2. Limites observées
-- Aucun test Node.js, TypeScript, Vitest ou Playwright n'a été exécuté dans cet environnement distant ; la validation réelle doit être lancée sur l'hôte Windows ou Debian 13 après `git pull origin main`.
+- Tests TypeScript, Vitest (1 000 tirages CP) et Playwright non encore exécutés dans cet environnement distant ; exécution requise sur l'hôte Windows ou Debian 13.
+- Sélecteur de classe CP/CE1 dans `mountJ01Dom.ts` à finaliser lors de l'intégration UI multi-classes.
 
 ### 3. Prochain jalon
-- Exécuter la suite complète de régression sur Windows/Debian 13 (`npm run typecheck`, `npm test`, `npm run test:e2e`), puis brancher les ateliers 2 et 3 CE1 dans l'interface DOM et connecter la persistance SQLite.
+- **Jalon 0.5** : développer le parcours **CE2** (franchir `1 000`, `4 050`, droite graduée jusqu'à `10 000`).

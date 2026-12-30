@@ -80,3 +80,13 @@ export {
   genererItemRiviereGraduee,
   verifierDecompositionCe1,
 } from './games/j01/ce1Parcours.js';
+export {
+  type CpPeriod,
+  type CpEcritureItem,
+  type CpPisteItem,
+  maxForCpPeriod,
+  buildCpMission,
+  genererItemCpPhareEcritures,
+  genererItemCpPisteGraduee,
+  verifierDecompositionCp,
+} from './games/j01/cpParcours.js';
