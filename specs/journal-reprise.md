@@ -19,7 +19,11 @@
 - Parcours CP–CM2, 5 passerelles, audit (`specs/audit-j03-recette-par-classe.md`), fiches imprimables, `docs/fiches/j03-fiche-parent.md`, `CHANGELOG.md` (`0.3.0-j03`).
 
 ## Lot 35 — J04 • Les Architectes du Cristal — Jalon 0.1 : Cadrer les cinq classes (2026-12-30)
-- `specs/j04-architectes-du-cristal.md` : spécification complète des trois ateliers (« Le plan perdu », « Les miroirs du palais », « Le chantier sur papier »), carte des objectifs et prérequis CP–CM2 + passerelle 6e (`PAS-CM2-6E-MA-GEO`), règles prioritaires (rotations, orientations inhabituelles, symétrie, précision au zoom, constructions multiples valides, distinction écran vs maniement réel du compas) et scénarios de recette Vitest/Playwright avant le code.
-- `specs/couverture.csv` : ajout des 5 entrées `MA-CP-GEO-01`, `MA-CE1-GEO-01`, `MA-CE2-GEO-01`, `MA-CM1-GEO-01`, `MA-CM2-GEO-01` rattachées à `J04-architectes-du-cristal` (marquées `a_verifier_annexe`).
-- `specs/passerelles.csv` : ajout de `PAS-CM2-6E-MA-GEO` (points équidistants de deux tours / médiatrice).
-- **Prochain jalon** : **J04 — Jalon 0.2** : Prototype CE1 de l’atelier « Le plan perdu » / « Les miroirs du palais » (moteur géométrique pur, scène Phaser 4, tests Vitest et Playwright).
+- Commit `1f876f4f099dd55d71604ffe42307430d747c7e0` : `specs/j04-architectes-du-cristal.md`, `specs/couverture.csv`, `specs/passerelles.csv`.
+
+## Lot 36 — J04 • Les Architectes du Cristal — Jalon 0.2 : Prototype CE1 « Le plan perdu » (2026-12-30)
+- `packages/shared/src/games/j04/planPerdu.ts` : logique pédagogique pure CE1 (démonstration façade sur quadrillage, action angle droit tourné à 45° avec plusieurs constructions valides, transfert symétrie par pliage avec détection de l’erreur de translation, séparation stricte `ecranValide` vs `maniementInstrumentsPapierValide: false`).
+- `packages/client/src/scenes/J04PlanPerduScene.ts` : scène 2D Phaser 4 (`phaser@4.3.0`) avec quadrillage zoomable (`100 %`, `150 %`, `200 %`), axe de symétrie, mode calme et reconstruction progressive des ailes du palais de cristal.
+- `packages/shared/test/j04PlanPerdu.test.ts` : tests Vitest de reproductibilité par graine, orientations inhabituelles, constructions multiples valides et diagnostic de symétrie.
+- `e2e/j04-plan-perdu.spec.ts` : scénario Playwright de base pour la scène « Le plan perdu ».
+- **Prochain jalon** : **J04 — Jalon 0.3** : Parcours CE1 complet (3 ateliers, 1 000 tirages Vitest, fiche imprimable CE1).
