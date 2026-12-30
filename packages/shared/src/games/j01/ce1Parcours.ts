@@ -1,4 +1,4 @@
-import { evaluerCargaison, toCanonical, type Cargo, type DecompositionMode } from './unCoffreDixSacs';
+import { evaluerCargaison, toCanonical, type Cargo, type DecompositionMode } from './unCoffreDixSacs.js';
 
 export type Ce1Period = 'P1' | 'P2_P3' | 'P4_P5';
 export type Ce1Atelier = 'un_coffre_dix_sacs' | 'phare_des_ecritures' | 'riviere_graduee';
