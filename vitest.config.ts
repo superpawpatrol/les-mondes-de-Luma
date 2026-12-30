@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
-      '@luma/shared': path.resolve(__dirname, 'packages/shared/src/index.ts'),
+      '@luma/shared': path.resolve(import.meta.dirname, 'packages/shared/src/index.ts'),
     },
   },
   test: {

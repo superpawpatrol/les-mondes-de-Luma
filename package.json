@@ -8,6 +8,9 @@
     "packages/server",
     "packages/client"
   ],
+  "allowScripts": {
+    "esbuild": true
+  },
   "scripts": {
     "check:couverture": "node scripts/verifier-couverture.mjs",
     "check:phaser": "node scripts/verifier-phaser.mjs",
