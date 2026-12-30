@@ -65,15 +65,17 @@
 - Commit `e3a6264980c5353ba465935ca5a43ec32d9c5d40` : `cm1Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CM1.
 
 ## Lot 21 — J02 • Le Royaume des Calculs — Jalon 0.7 : Parcours CM2 complet et passerelle 6e (2026-12-30)
+- Commit `e8761828a54d60519a62d27ad544a3a3c98c562e` : `cm2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CM2.
+
+## Lot 22 — J02 • Le Royaume des Calculs — Jalon 0.8 : Les cinq passerelles (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j02/cm2Parcours.ts` : générateurs reproductibles par graine des 3 ateliers CM2 (compléments décimaux à l’unité, opérations sur décimaux, contrôle d’opérations et explication d’ordre de grandeur avec détection `virgule_mal_placee`) + passerelle facultative 6e (`buildJ02Passerelle6e`, `horsBilan: true`).
-- `packages/shared/src/index.ts` : exports du parcours CM2 et de la passerelle 6e J02.
-- `packages/shared/test/j02.cm2Parcours.test.ts` : 1 000 tirages reproductibles Vitest + test passerelle 6e et `d != 0`.
-- `docs/fiches/j02-cm2-decimaux-et-odg.md` : fiche imprimable CM2 + critères observables adulte.
+- `packages/shared/src/games/j02/passerelles.ts` : les 5 passerelles facultatives (`CP→CE1`, `CE1→CE2`, `CE2→CM1`, `CM1→CM2`, `CM2→6e`) avec manipulation guidée, essai inédit, retour immédiat, `horsBilan: true` et immutabilité du bilan de la classe courante.
+- `packages/shared/src/index.ts` : exports `J02_PASSERELLES` et `executerPasserelleJ02`.
+- `packages/shared/test/j02.passerelles.test.ts` : tests Vitest prouvant l’isolation du bilan courant et le retour libre vers la classe d’origine.
 
 ### 2. Limites observées
 - Aucun test exécuté dans cet environnement distant ; validation locale requise (`npm test`).
 
 ### 3. Prochain jalon
-- **J02 — Jalon 0.8** : Les cinq passerelles facultatives (« En route vers… » CP→CE1 jusqu’à CM2→6e) avec isolation stricte du bilan courant.
+- **J02 — Jalon 0.9** : Audit et recette par classe (CP à CM2 + 5 passerelles) puis **Jalon 1.0** (livraison v1.0 J01+J02).

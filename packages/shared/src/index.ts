@@ -201,3 +201,9 @@ export {
   genererMoteurControleCm2,
   buildJ02Passerelle6e,
 } from './games/j02/cm2Parcours.js';
+export {
+  type J02PasserelleSpec,
+  type J02ResultatPasserelle,
+  J02_PASSERELLES,
+  executerPasserelleJ02,
+} from './games/j02/passerelles.js';
