@@ -50,17 +50,19 @@
 - Commits `fba4473bff4deeb83781fe74a51dde188999717a` et `109cbe80e1f6d0a12fef02662517feb66f3c3d04` : `specs/j02-royaume-des-calculs.md`, `specs/couverture.csv`, `specs/passerelles.csv`.
 
 ## Lot 16 — J02 • Le Royaume des Calculs — Jalon 0.2 : Prototype CE1 « L’atelier des compléments » (2026-12-30)
+- Commit `9faf4326678d5de9a9478173d9b0756bceedae1b` : `atelierDesComplements.ts`, `J02AtelierComplementsScene.ts`, tests Vitest et Playwright.
+
+## Lot 17 — J02 • Le Royaume des Calculs — Jalon 0.3 : Parcours CE1 complet (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j02/atelierDesComplements.ts` : moteur pur CE1 reproductible par graine (5 étapes : démonstration, `38 + 25` avec stratégies équivalentes `38 + 20 + 5` / `40 + 23`, retrait `- 17`, 4 rangées de 5 + partage de jetons, transfert), distinction `exact` / `procedureObservee`, détection retenue oubliée / soustraction inversée / `reste >= diviseur` / division par zéro exclue.
-- `packages/shared/src/index.ts` : export des types et fonctions J02.
-- `packages/shared/test/j02.atelierDesComplements.test.ts` : tests Vitest couvrant toutes les règles prioritaires.
-- `packages/client/src/scenes/J02AtelierComplementsScene.ts` : scène Phaser 4 (`4.3.0`) affichant l’automate, ses engrenages durables et les transformations intermédiaires.
-- `e2e/j02-atelier-complements.spec.ts` : scénario Playwright CE1 couvrant démonstration, stratégies équivalentes, erreur plausible, mode calme, version accompagnée, passage et retour carte.
+- `packages/shared/src/games/j02/ce1Parcours.ts` : générateurs reproductibles par graine pour les 3 ateliers CE1 (« L’atelier des compléments », « La forge des opérations », « Le moteur à vérifier ») sur les périodes P1–P5 (bornes ≤ 1 000).
+- `packages/shared/src/index.ts` : exports du parcours CE1 J02.
+- `packages/shared/test/j02.ce1Parcours.test.ts` : 1 000 tirages reproductibles Vitest, cas ambigu (`38 + 20 + 5` vs `40 + 23`), parcours aidé/autonome, contrôle `r < d` et `d != 0`.
+- `docs/fiches/j02-ce1-calcul-pose-papier.md` : fiche imprimable CE1 (atelier calcul posé sur papier, 4 rangées de 5, partage de jetons, critères observables pour l’adulte).
 
 ### 2. Limites observées
-- Le branchement interactif de la vue J02 dans `packages/client/src/main.ts` est à finaliser au commit suivant pour garder un diff minimal et auditable.
-- Aucune exécution locale de `npm run build`, `npm test` ou `npm run test:e2e` dans cet environnement distant ; validation réelle requise sur Windows et Debian 13.
+- Aucun test (`npm test`, `npm run build`, `npm run test:e2e`) exécuté dans cet environnement distant ; validation réelle requise sur Windows et Debian 13.
+- Branchement interactif du sélecteur J01/J02 dans `packages/client/src/main.ts` à publier pour activer l’exécution Playwright de bout en bout.
 
 ### 3. Prochain jalon
-- Brancher le sélecteur J01 / J02 dans `packages/client/src/main.ts`, exécuter `npm test` et `npm run test:e2e`, puis engager **J02 — Jalon 0.3 : Parcours CE1 complet** (les 3 ateliers + fiche imprimable de calcul posé sur papier).
+- **J02 — Jalon 0.4** : Parcours CP complet (compléments à 10, `8 + 5`, groupes égaux, 1 000 tirages Vitest et fiche imprimable CP).

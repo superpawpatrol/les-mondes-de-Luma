@@ -153,3 +153,12 @@ export {
   verifierDivisionEuclidienne,
   evaluerStrategieJ02,
 } from './games/j02/atelierDesComplements.js';
+export {
+  type J02Ce1Period,
+  type J02Ce1Atelier,
+  type J02Ce1MoteurItem,
+  maxForJ02Ce1Period,
+  genererAtelierComplementsCe1,
+  genererForgeOperationsCe1,
+  genererMoteurVerifierCe1,
+} from './games/j02/ce1Parcours.js';
