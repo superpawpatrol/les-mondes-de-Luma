@@ -35,14 +35,16 @@
 - Commit `425ca5434a675d41be784c621d829f4b2f3b2cd6` : `cm2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CM2.
 
 ## Lot 11 — J01 • L’Archipel des Nombres — Jalon 0.8 : Les cinq passerelles (2026-12-30)
+- Commit `7604f25bc24771bf14b759cc30c59c1ff7a0e23a` : `passerelles.ts`, tests Vitest d'immutabilité du niveau courant.
+
+## Lot 12 — J01 • L’Archipel des Nombres — Jalon 0.9 : Audit et recette par classe (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j01/passerelles.ts` : cinq passerelles facultatives (`CP→CE1`, `CE1→CE2`, `CE2→CM1`, `CM1→CM2`, `CM2→6e`) avec une seule nouveauté accessible par transition, manipulation guidée, essai inédit, retour immédiat et isolation stricte (`horsBilan: true`).
-- `packages/shared/src/index.ts` : réexport de `passerelles.js`.
-- `packages/shared/test/j01.passerelles.test.ts` : tests Vitest vérifiant chaque sortie et prouvant que `niveauCourant` et `scoresClasse` restent inchangés.
+- `specs/audit-j01-recette-par-classe.md` : rapport d'audit complet par classe (`CP`, `CE1`, `CE2`, `CM1`, `CM2`, `6e`) avec traçabilité BO → code → tests → modalité de preuve → état réel, vérification de la règle prioritaire, contrôles transversaux et besoins de validation humaine.
 
 ### 2. Limites observées
-- Tests TypeScript, Vitest et Playwright non encore exécutés dans cet environnement distant ; exécution requise sur l'hôte Windows ou Debian 13.
+- Exécution finale de `npm run typecheck`, `npm test` et `npm run test:e2e` à confirmer sur l'hôte Windows et Debian 13.
+- Branchement du sélecteur multi-classes CP–CM2 dans `mountJ01Dom.ts` à finaliser.
 
 ### 3. Prochain jalon
-- **Jalon 0.9 / Recette finale J01** : validation complète sur hôte Windows et Debian 13 (`typecheck`, `vitest`, `playwright` hors ligne), puis passage au jeu suivant (`J02`).
+- **Clôture J01 & démarrage J02** : après confirmation verte des tests sur hôte Windows/Debian 13, ouvrir le cadrage du jeu suivant (`J02`).
