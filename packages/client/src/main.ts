@@ -2,9 +2,21 @@ import Phaser from 'phaser';
 import { GameRegistry } from './core/registry';
 import { LocalAudioManager } from './core/audio';
 import { DemoLumaScene } from './scenes/DemoLumaScene';
+import { J01UnCoffreDixSacsScene } from './scenes/J01UnCoffreDixSacsScene';
+import { mountJ01Dom } from './games/j01/mountJ01Dom';
 
 const registry = new GameRegistry();
 const audio = new LocalAudioManager();
+
+registry.register({
+  id: 'J01-archipel-des-nombres',
+  title: 'J01 • L’Archipel des Nombres — Un coffre, dix sacs',
+  objectiveIds: ['MA-CE1-NUM-01'],
+  horsBilan: false,
+  sensitiveModule: false,
+  sceneKey: 'J01UnCoffreDixSacsScene',
+  sceneClass: J01UnCoffreDixSacsScene,
+});
 
 registry.register({
   id: 'demo-luma-technique',
@@ -26,20 +38,9 @@ const game = new Phaser.Game({
 
 const panel = document.getElementById('luma-dom-panel');
 if (panel) {
-  const btnStep = document.createElement('button');
-  btnStep.type = 'button';
-  btnStep.textContent = 'Faire évoluer le décor (hors bilan)';
-  btnStep.addEventListener('click', () => {
-    const scene = game.scene.getScene('DemoLumaScene') as DemoLumaScene | undefined;
-    scene?.advanceDecor();
-  });
-
-  const btnAudio = document.createElement('button');
-  btnAudio.type = 'button';
-  btnAudio.textContent = 'Lire la consigne (fr-FR)';
-  btnAudio.addEventListener('click', () => {
-    audio.speakInstruction('Bienvenue dans les Mondes de Luma. Cet exemple technique est hors bilan.');
-  });
-
-  panel.append(btnStep, btnAudio);
+  mountJ01Dom(
+    panel,
+    () => game.scene.getScene('J01UnCoffreDixSacsScene') as J01UnCoffreDixSacsScene | undefined,
+    audio
+  );
 }

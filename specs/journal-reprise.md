@@ -63,4 +63,19 @@
 - Aucun test Node.js, Vitest ou Playwright exécuté dans ce lot documentaire (`node scripts/verifier-couverture.mjs` à exécuter localement).
 
 ### 3. Prochain jalon
-- **Jalon 0.2** : implémenter le moteur pur de J01 (générateurs par graine pour les 3 ateliers et les 5 classes + passerelle 6e, validateur libre/canonique, gestion des zéros intercalés) et les tests Vitest associés.
+- **Jalon 0.2** : prototyper la scène « Un coffre, dix sacs » (CE1) de bout en bout.
+
+## Lot 4 — J01 • L’Archipel des Nombres — Jalon 0.2 : Prototype CE1 « Un coffre, dix sacs » (2026-12-30)
+
+### 1. Livrables créés et mis à jour
+- `packages/shared/src/games/j01/unCoffreDixSacs.ts` : logique pédagogique pure CE1 (échanges 10↔1, règle prioritaire libre `24d 3u` vs canonique avec explication du regroupement, vérification `0`, `100`, `304`, `1 000`, mission 5 étapes avec démonstration, action, difficulté, zéro intercalé et transfert par graine, état de reprise sans données sensibles).
+- `packages/client/src/scenes/J01UnCoffreDixSacsScene.ts` : scène Phaser 4 (`phaser@4.3.0`) avec cargaison visuelle (coffres, sacs, cristaux), transformation visible par échange de 10 et rallumage durable du phare.
+- `packages/client/src/games/j01/mountJ01Dom.ts` et `packages/client/src/main.ts` : commandes DOM accessibles (taille ≥ 20 px, interligne 1,5, clavier/tactile, mode calme, aide illustrée, audio `fr-FR` local, pause/reprise, passer sans pénalité, retour carte/sortie libre, version accompagnée).
+- `packages/client/assets/LICENSES.md` : licences des ressources locales.
+- `packages/shared/test/j01.unCoffreDixSacs.test.ts` (Vitest) et `e2e/j01-un-coffre-dix-sacs.spec.ts` (Playwright).
+
+### 2. Limites observées
+- Tests TypeScript, Vitest et Playwright non encore exécutés dans cet environnement (à exécuter sur l'hôte Windows ou Debian 13 après `npm install`).
+
+### 3. Prochain jalon
+- **Jalon 0.3** : implémenter les deux autres ateliers (« Le phare des écritures » et « La rivière graduée ») et étendre J01 aux classes CP, CE2, CM1, CM2 et passerelle 6e.
