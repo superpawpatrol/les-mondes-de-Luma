@@ -16,6 +16,10 @@ export class J01UnCoffreDixSacsScene extends Phaser.Scene {
   }
 
   create(): void {
+    // Rendu net en Full HD (1800x660) avec repère logique 900x330
+    this.cameras.main.setZoom(2);
+    this.cameras.main.centerOn(450, 165);
+
     this.gfx = this.add.graphics();
     this.plaqueText = this.add
       .text(450, 26, '', {
@@ -23,6 +27,7 @@ export class J01UnCoffreDixSacsScene extends Phaser.Scene {
         fontSize: '18px',
         fontStyle: 'bold',
         color: '#451a03',
+        resolution: 2,
       })
       .setOrigin(0.5);
 
@@ -31,6 +36,7 @@ export class J01UnCoffreDixSacsScene extends Phaser.Scene {
       fontSize: '14px',
       fontStyle: 'bold',
       color: '#451a03',
+      resolution: 2,
     };
 
     this.labelCoffres = this.add.text(195, 86, '', lblStyle).setOrigin(0.5);
@@ -108,7 +114,6 @@ export class J01UnCoffreDixSacsScene extends Phaser.Scene {
   }
 
   private drawCrate(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, highlight: boolean): void {
-    // Caisse en bois 2x5 posée sur le ponton
     g.fillStyle(0x8b5a2b, 1);
     g.fillRoundedRect(x, y, w, h, 8);
     g.fillStyle(0xb67b42, 1);
@@ -116,7 +121,6 @@ export class J01UnCoffreDixSacsScene extends Phaser.Scene {
     g.lineStyle(2.5, highlight ? 0xf59e0b : 0x5c3310, 1);
     g.strokeRoundedRect(x, y, w, h, 8);
 
-    // Compartiments 5 colonnes x 2 lignes
     g.lineStyle(1.2, 0x6b3e1b, 0.5);
     for (let c = 1; c < 5; c++) {
       const lx = x + 6 + (c * (w - 12)) / 5;
@@ -181,7 +185,6 @@ export class J01UnCoffreDixSacsScene extends Phaser.Scene {
     g.lineStyle(2, 0x475569, 1);
     g.strokeRoundedRect(lx - 24, 112, 48, 112, 4);
 
-    // Porte, lanterne, toit rouge
     g.fillStyle(0x78350f, 1);
     g.fillRoundedRect(lx - 9, 200, 18, 24, 6);
     g.fillStyle(this.phareAllume ? 0xfef08a : 0xe2e8f0, 1);
@@ -213,7 +216,7 @@ export class J01UnCoffreDixSacsScene extends Phaser.Scene {
     g.lineStyle(2.5, 0x451a03, 1);
     g.strokeRoundedRect(95, 214, 560, 24, 6);
 
-    // 5. Étiquettes parchemin au-dessus des 3 caisses
+    // 5. Étiquettes parchemin
     const drawTag = (x: number, w: number) => {
       g.fillStyle(0xfef3c7, 0.96);
       g.fillRoundedRect(x, 72, w, 28, 8);
@@ -224,23 +227,16 @@ export class J01UnCoffreDixSacsScene extends Phaser.Scene {
     drawTag(290, 140);
     drawTag(455, 140);
 
-    // 6. Trois caisses 2x5 en bois sur le ponton
+    // 6. Trois caisses 2x5 en bois
     this.drawCrate(g, 118, 146, 154, 72, this.cargo.coffres > 0);
     this.drawCrate(g, 283, 146, 154, 72, this.cargo.sacs > 0);
     this.drawCrate(g, 448, 146, 154, 72, this.cargo.cristaux > 0);
 
-    // 10 emplacements par caisse (remplis ou silhouettes vides)
     for (let i = 0; i < 10; i++) {
       const col = i % 5;
       const row = Math.floor(i / 5);
-
-      // Coffres
       this.drawMiniChest(g, 127 + col * 29, 154 + row * 32, i < this.cargo.coffres);
-
-      // Sacs
       this.drawMiniSack(g, 302 + col * 29, 162 + row * 32, i < this.cargo.sacs);
-
-      // Cristaux
       this.drawMiniCrystal(g, 467 + col * 29, 162 + row * 32, i < this.cargo.cristaux);
     }
 

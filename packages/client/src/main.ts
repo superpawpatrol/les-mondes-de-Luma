@@ -37,17 +37,13 @@ const LUMA_SVG = `
       <stop offset="100%" stop-color="#f59e0b"/>
     </radialGradient>
   </defs>
-  <!-- Étoiles scintillantes autour -->
   <path d="M10 22 L12 17 L14 22 L19 24 L14 26 L12 31 L10 26 L5 24 Z" fill="#fef08a"/>
   <circle cx="69" cy="24" r="2.6" fill="#fef08a"/>
-  <!-- Corps étoile arrondi kawaii -->
   <path d="M40 16 C44 16 46 27 50 29 C54 31 65 29 67 33 C69 37 60 44 59 48 C58 52 63 63 59 66 C55 69 46 61 40 61 C34 61 25 69 21 66 C17 63 22 52 21 48 C20 44 11 37 13 33 C15 29 26 31 30 29 C34 27 36 16 40 16 Z"
         fill="url(#lumaGold)" stroke="#b45309" stroke-width="2.6" stroke-linejoin="round"/>
-  <!-- Casquette de marin -->
   <ellipse cx="40" cy="18" rx="18" ry="8.5" fill="#ffffff" stroke="#1e3a5f" stroke-width="2.5"/>
   <path d="M24 19 Q40 25 56 19 L54 24 Q40 29 26 24 Z" fill="#1e3a5f"/>
   <circle cx="40" cy="16" r="3.4" fill="#facc15" stroke="#b45309" stroke-width="1"/>
-  <!-- Yeux brillants + joues roses + sourire -->
   <ellipse cx="32" cy="40" rx="3.4" ry="4.2" fill="#1e293b"/>
   <circle cx="31" cy="38.5" r="1.3" fill="#ffffff"/>
   <ellipse cx="48" cy="40" rx="3.4" ry="4.2" fill="#1e293b"/>
@@ -55,7 +51,6 @@ const LUMA_SVG = `
   <ellipse cx="26" cy="45" rx="3.6" ry="2" fill="#fb7185" opacity="0.65"/>
   <ellipse cx="54" cy="45" rx="3.6" ry="2" fill="#fb7185" opacity="0.65"/>
   <path d="M35 46 Q40 51 45 46" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>
-  <!-- Col marin blanc + foulard rouge -->
   <path d="M28 56 Q40 62 52 56 L49 63 Q40 67 31 63 Z" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
   <path d="M34 57 Q40 63 46 57 L43 65 L40 61 L37 65 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.4"/>
 </svg>`;
@@ -329,10 +324,14 @@ const scene = new J01UnCoffreDixSacsScene();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'phaser-root',
-  width: 900,
-  height: 330,
+  width: 1800,
+  height: 660,
   transparent: false,
   backgroundColor: '#5bc0f8',
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
   audio: {
     noAudio: true,
   },
