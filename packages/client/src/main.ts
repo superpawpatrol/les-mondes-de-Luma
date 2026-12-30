@@ -2,17 +2,26 @@ import Phaser from 'phaser';
 import {
   buildCe1Mission,
   buildCpMission,
+  buildJ02Ce1Mission,
+  buildJ02CpMission,
   cargoValue,
   casserCoffreEnSacs,
   casserSacEnCristaux,
   evaluerCargaison,
+  evaluerStrategieJ02,
+  genererAtelierComplementsCe2,
+  genererAtelierComplementsCm1,
   regrouperCristauxEnSac,
   regrouperSacsEnCoffre,
   type Cargo,
   type J01StepSpec,
+  type J02StepSpec,
 } from '@luma/shared';
 import { J01UnCoffreDixSacsScene } from './scenes/J01UnCoffreDixSacsScene';
+import { J02AtelierComplementsScene } from './scenes/J02AtelierComplementsScene';
 import './styles.css';
+
+type GameId = 'J01' | 'J02';
 
 interface ClasseInfo {
   code: 'CP' | 'CE1' | 'CE2' | 'CM1' | 'CM2';
@@ -24,8 +33,8 @@ const CLASSES: ClasseInfo[] = [
   { code: 'CP', resume: "Entiers jusqu'à 100", seed: 47 },
   { code: 'CE1', resume: "Entiers jusqu'à 1 000", seed: 42 },
   { code: 'CE2', resume: "Entiers jusqu'à 10 000", seed: 52 },
-  { code: 'CM1', resume: 'Grands entiers & fractions', seed: 62 },
-  { code: 'CM2', resume: 'Décimaux & conversions', seed: 72 },
+  { code: 'CM1', resume: 'Grands entiers & lots', seed: 62 },
+  { code: 'CM2', resume: 'Décimaux & estimation', seed: 72 },
 ];
 
 const LUMA_SVG = `
@@ -55,16 +64,24 @@ const LUMA_SVG = `
   <path d="M34 57 Q40 63 46 57 L43 65 L40 61 L37 65 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.4"/>
 </svg>`;
 
-function getStepsForClass(cls: ClasseInfo): J01StepSpec[] {
+function getJ01StepsForClass(cls: ClasseInfo): J01StepSpec[] {
   return cls.code === 'CP' ? buildCpMission(cls.seed) : buildCe1Mission(cls.seed);
+}
+
+function getJ02StepsForClass(cls: ClasseInfo): J02StepSpec[] {
+  if (cls.code === 'CP') return buildJ02CpMission(cls.seed);
+  if (cls.code === 'CE1') return buildJ02Ce1Mission(cls.seed);
+  if (cls.code === 'CE2') {
+    return [0, 1, 2, 3, 4].map((i) => genererAtelierComplementsCe2(cls.seed + i, 'P3'));
+  }
+  return [0, 1, 2, 3, 4].map((i) => genererAtelierComplementsCm1(cls.seed + i, 'P3'));
 }
 
 const app = document.getElementById('app')!;
 
-// Squelette persistant : le conteneur Phaser n'est jamais détruit ni déplacé lors des mises à jour DOM
 app.innerHTML = `
   <div id="hud-top"></div>
-  <section class="scene-stage" aria-label="Scène du port de Luma">
+  <section class="scene-stage" aria-label="Scène de jeu Luma">
     <div id="phaser-root"></div>
     <button class="floating-help-btn" id="btn-help-top">💡 Aide illustrée</button>
   </section>
@@ -74,24 +91,61 @@ app.innerHTML = `
 const hudTop = document.getElementById('hud-top')!;
 const hudBottom = document.getElementById('hud-bottom')!;
 
-let classeActive: ClasseInfo = CLASSES[0]!;
-let steps: J01StepSpec[] = getStepsForClass(classeActive);
-let currentIdx = 0;
-let cargo: Cargo = { ...steps[0]!.cargoInitial };
+let jeuActif: GameId = 'J01';
+let classeActive: ClasseInfo = CLASSES[1]!; // CE1 par défaut
+
+// État J01
+let j01Steps: J01StepSpec[] = getJ01StepsForClass(classeActive);
+let j01Idx = 0;
+let cargo: Cargo = { ...j01Steps[0]!.cargoInitial };
+let phareAllume = false;
+
+// État J02
+let j02Steps: J02StepSpec[] = getJ02StepsForClass(classeActive);
+let j02Idx = 0;
+let j02Strategie = '';
+let j02Reponse = '';
+let j02AutomatesRepares = 0;
+let j02AutomateActif = false;
+
+// État partagé
 let modeCalme = false;
 let modeAccompagne = false;
-let phareAllume = false;
 let feedback = '';
 let feedbackKind: 'ok' | 'err' | '' = '';
 let showHelp = false;
-let phaserScene: J01UnCoffreDixSacsScene | null = null;
 
-function currentStep(): J01StepSpec {
-  return steps[currentIdx] ?? steps[0]!;
+let j01SceneRef: J01UnCoffreDixSacsScene | null = null;
+let j02SceneRef: J02AtelierComplementsScene | null = null;
+let phaserGame: Phaser.Game | null = null;
+
+function currentJ01Step(): J01StepSpec {
+  return j01Steps[j01Idx] ?? j01Steps[0]!;
+}
+
+function currentJ02Step(): J02StepSpec {
+  return j02Steps[j02Idx] ?? j02Steps[0]!;
 }
 
 function syncScene(): void {
-  phaserScene?.setStateFromDom(cargo, phareAllume, modeCalme);
+  if (jeuActif === 'J01') {
+    j01SceneRef?.setStateFromDom(cargo, phareAllume, modeCalme);
+  } else {
+    const step = currentJ02Step();
+    const strat = step.strategiesExemples.find((s) => s.expression === j02Strategie);
+    const transformations = strat
+      ? strat.transformations
+      : j02Strategie
+        ? [step.expression, j02Strategie]
+        : [step.expression];
+    j02SceneRef?.setStateFromDom({
+      expression: step.expression,
+      transformations,
+      automatesRepares: j02AutomatesRepares,
+      automateActif: j02AutomateActif,
+      modeCalme,
+    });
+  }
 }
 
 function speak(text: string): void {
@@ -102,12 +156,38 @@ function speak(text: string): void {
   window.speechSynthesis.speak(u);
 }
 
+function selectGame(gameId: GameId): void {
+  if (jeuActif === gameId) return;
+  jeuActif = gameId;
+  feedback = '';
+  feedbackKind = '';
+  showHelp = false;
+  if (phaserGame) {
+    if (gameId === 'J02') {
+      phaserGame.scene.stop('J01UnCoffreDixSacsScene');
+      phaserGame.scene.start('J02AtelierComplementsScene');
+    } else {
+      phaserGame.scene.stop('J02AtelierComplementsScene');
+      phaserGame.scene.start('J01UnCoffreDixSacsScene');
+    }
+  }
+  render();
+  setTimeout(syncScene, 50);
+}
+
 function selectClass(cls: ClasseInfo): void {
   classeActive = cls;
-  steps = getStepsForClass(cls);
-  currentIdx = 0;
-  cargo = { ...currentStep().cargoInitial };
+  j01Steps = getJ01StepsForClass(cls);
+  j01Idx = 0;
+  cargo = { ...currentJ01Step().cargoInitial };
   phareAllume = false;
+
+  j02Steps = getJ02StepsForClass(cls);
+  j02Idx = 0;
+  j02Strategie = '';
+  j02Reponse = '';
+  j02AutomateActif = false;
+
   feedback = '';
   feedbackKind = '';
   showHelp = false;
@@ -133,7 +213,7 @@ function doExchange(kind: 'c2b' | 'b2ch' | 'ch2b' | 'b2c'): void {
   if (before !== after) {
     feedback = '';
     feedbackKind = '';
-    phaserScene?.playExchangeFeedback();
+    j01SceneRef?.playExchangeFeedback();
   } else {
     feedback = 'Échange impossible avec la cargaison actuelle.';
     feedbackKind = 'err';
@@ -142,17 +222,17 @@ function doExchange(kind: 'c2b' | 'b2ch' | 'ch2b' | 'b2c'): void {
   syncScene();
 }
 
-function validate(): void {
-  const ch = currentStep();
+function validateJ01(): void {
+  const ch = currentJ01Step();
   const res = evaluerCargaison(cargo, ch.cible, ch.mode);
   if (res.valide) {
     phareAllume = true;
     feedback = res.message;
     feedbackKind = 'ok';
-    if (currentIdx < steps.length - 1) {
+    if (j01Idx < j01Steps.length - 1) {
       setTimeout(() => {
-        currentIdx += 1;
-        cargo = { ...currentStep().cargoInitial };
+        j01Idx += 1;
+        cargo = { ...currentJ01Step().cargoInitial };
         phareAllume = false;
         feedback = '';
         feedbackKind = '';
@@ -168,16 +248,57 @@ function validate(): void {
   syncScene();
 }
 
+function validateJ02(): void {
+  const step = currentJ02Step();
+  const valeur = Number(j02Reponse.replace(',', '.').trim());
+  if (!Number.isFinite(valeur) || j02Reponse.trim() === '') {
+    feedback = 'Entre un nombre avant de valider.';
+    feedbackKind = 'err';
+    render();
+    return;
+  }
+
+  const evalRes = evaluerStrategieJ02(step, {
+    valeur,
+    strategieTexte: j02Strategie || undefined,
+  });
+
+  if (evalRes.exact) {
+    j02AutomateActif = true;
+    j02AutomatesRepares += 1;
+    feedback = `${evalRes.message} (Procédure observée : ${evalRes.procedureObservee})`;
+    feedbackKind = 'ok';
+    j02SceneRef?.playRepairFeedback();
+    if (j02Idx < j02Steps.length - 1) {
+      setTimeout(() => {
+        j02Idx += 1;
+        j02Strategie = '';
+        j02Reponse = '';
+        j02AutomateActif = false;
+        feedback = '';
+        feedbackKind = '';
+        render();
+        syncScene();
+      }, 1200);
+    }
+  } else {
+    feedback = `${evalRes.message}${evalRes.indice ? ` ${evalRes.indice}` : ''}`;
+    feedbackKind = 'err';
+  }
+  render();
+  syncScene();
+}
+
 document.getElementById('btn-help-top')?.addEventListener('click', () => {
   showHelp = !showHelp;
   render();
 });
 
 function render(): void {
-  const ch = currentStep();
-  const total = cargoValue(cargo);
-  const progressPct = Math.round(((currentIdx + 1) / steps.length) * 100);
-  const stars = '★'.repeat(currentIdx + 1) + '☆'.repeat(steps.length - currentIdx - 1);
+  const stepsLen = jeuActif === 'J01' ? j01Steps.length : j02Steps.length;
+  const activeIdx = jeuActif === 'J01' ? j01Idx : j02Idx;
+  const progressPct = Math.round(((activeIdx + 1) / stepsLen) * 100);
+  const stars = '★'.repeat(activeIdx + 1) + '☆'.repeat(stepsLen - activeIdx - 1);
 
   document.body.classList.toggle('mode-calme', modeCalme);
 
@@ -194,19 +315,24 @@ function render(): void {
         </div>
       </div>
 
-      <nav class="class-ribbon" aria-label="Choix de la classe">
+      <nav class="class-ribbon" aria-label="Choix du jeu et de la classe">
+        <button class="class-tab ${jeuActif === 'J01' ? 'active' : ''}" data-game="J01" aria-pressed="${jeuActif === 'J01'}">
+          <span>🏝 J01 · Archipel</span>
+        </button>
+        <button class="class-tab ${jeuActif === 'J02' ? 'active' : ''}" data-game="J02" aria-pressed="${jeuActif === 'J02'}">
+          <span>⚙️ J02 · Calculs</span>
+        </button>
         ${CLASSES.map((c) => {
           const active = c.code === classeActive.code;
           return `<button class="class-tab ${active ? 'active' : ''}" data-cls="${c.code}" aria-pressed="${active}">
             <span>${active ? '⭐ ' : '🏅 '}${c.code}</span>
-            ${active ? `<span class="sub">${c.code} · ${c.resume}</span>` : ''}
           </button>`;
         }).join('')}
       </nav>
 
       <div class="mission-hud">
         <div class="mission-pill">
-          <span class="m-title">Mission ${classeActive.seed} · Défi ${currentIdx + 1} / ${steps.length}</span>
+          <span class="m-title">${jeuActif} · Défi ${activeIdx + 1} / ${stepsLen}</span>
           <div class="mission-bar">
             <div class="mission-track"><div class="mission-fill" style="width:${progressPct}%"></div></div>
             <span class="mission-stars" aria-label="Progression">${stars}</span>
@@ -217,92 +343,177 @@ function render(): void {
     </header>
   `;
 
-  hudBottom.innerHTML = `
-    <section class="luma-dialogue" aria-live="polite">
-      ${LUMA_SVG}
-      <div class="speech-bubble">
-        <h2>${classeActive.code} · ${ch.titre}</h2>
-        <p>${ch.consigne}</p>
-        <p><strong>Cargaison actuelle :</strong> ${cargo.coffres} coffre${cargo.coffres > 1 ? 's' : ''}, ${cargo.sacs} sac${cargo.sacs > 1 ? 's' : ''}, ${cargo.cristaux} cristal${cargo.cristaux > 1 ? 'ux' : ''} (total : ${total}).</p>
-      </div>
-    </section>
-
-    <main class="control-board">
-      ${feedback ? `<div class="feedback-banner ${feedbackKind}" role="status">${feedback}</div>` : ''}
-      ${showHelp ? `<div class="help-drawer">💡 <strong>Aide illustrée :</strong> ${ch.aideIllustree}</div>` : ''}
-      ${modeAccompagne ? `<div class="help-drawer">👥 <strong>Version accompagnée (adulte) :</strong> ${ch.versionAccompagnee}</div>` : ''}
-
-      <div class="board-row">
-        <div class="pill-cluster">
-          <button class="wood-btn" id="add-coffre">🧰 +1 Coffre (100)</button>
-          <button class="wood-btn" id="sub-coffre" ${cargo.coffres === 0 ? 'disabled' : ''}>-1 Coffre</button>
+  if (jeuActif === 'J01') {
+    const ch = currentJ01Step();
+    const total = cargoValue(cargo);
+    hudBottom.innerHTML = `
+      <section class="luma-dialogue" aria-live="polite">
+        ${LUMA_SVG}
+        <div class="speech-bubble">
+          <h2>J01 · ${classeActive.code} · ${ch.titre}</h2>
+          <p>${ch.consigne}</p>
+          <p><strong>Cargaison actuelle :</strong> ${cargo.coffres} coffre${cargo.coffres > 1 ? 's' : ''}, ${cargo.sacs} sac${cargo.sacs > 1 ? 's' : ''}, ${cargo.cristaux} cristal${cargo.cristaux > 1 ? 'ux' : ''} (total : ${total}).</p>
         </div>
-        <div class="pill-cluster">
-          <button class="wood-btn" id="add-sac">💰 +1 Sac (10)</button>
-          <button class="wood-btn" id="sub-sac" ${cargo.sacs === 0 ? 'disabled' : ''}>-1 Sac</button>
+      </section>
+
+      <main class="control-board">
+        ${feedback ? `<div class="feedback-banner ${feedbackKind}" role="status">${feedback}</div>` : ''}
+        ${showHelp ? `<div class="help-drawer">💡 <strong>Aide illustrée :</strong> ${ch.aideIllustree}</div>` : ''}
+        ${modeAccompagne ? `<div class="help-drawer">👥 <strong>Version accompagnée (adulte) :</strong> ${ch.versionAccompagnee}</div>` : ''}
+
+        <div class="board-row">
+          <div class="pill-cluster">
+            <button class="wood-btn" id="add-coffre">🧰 +1 Coffre (100)</button>
+            <button class="wood-btn" id="sub-coffre" ${cargo.coffres === 0 ? 'disabled' : ''}>-1 Coffre</button>
+          </div>
+          <div class="pill-cluster">
+            <button class="wood-btn" id="add-sac">💰 +1 Sac (10)</button>
+            <button class="wood-btn" id="sub-sac" ${cargo.sacs === 0 ? 'disabled' : ''}>-1 Sac</button>
+          </div>
+          <div class="pill-cluster">
+            <button class="wood-btn" id="add-cristal">💎 +1 Cristal (1)</button>
+            <button class="wood-btn" id="sub-cristal" ${cargo.cristaux === 0 ? 'disabled' : ''}>-1 Cristal</button>
+          </div>
         </div>
-        <div class="pill-cluster">
-          <button class="wood-btn" id="add-cristal">💎 +1 Cristal (1)</button>
-          <button class="wood-btn" id="sub-cristal" ${cargo.cristaux === 0 ? 'disabled' : ''}>-1 Cristal</button>
+
+        <div class="board-row">
+          <button class="wood-btn ${cargo.cristaux >= 10 ? 'gold-action' : ''}" id="ex-c2b" ${cargo.cristaux < 10 ? 'disabled' : ''}>✨ Regrouper 10 cristaux → 1 sac</button>
+          <button class="wood-btn ${cargo.sacs >= 10 ? 'gold-action' : ''}" id="ex-b2ch" ${cargo.sacs < 10 ? 'disabled' : ''}>💰 Regrouper 10 sacs → 1 coffre</button>
+          <button class="wood-btn" id="ex-ch2b" ${cargo.coffres < 1 ? 'disabled' : ''}>🧰 Casser 1 coffre → 10 sacs</button>
+          <button class="wood-btn" id="ex-b2c" ${cargo.sacs < 1 ? 'disabled' : ''}>💰 Casser 1 sac → 10 cristaux</button>
         </div>
-      </div>
 
-      <div class="board-row">
-        <button class="wood-btn ${cargo.cristaux >= 10 ? 'gold-action' : ''}" id="ex-c2b" ${cargo.cristaux < 10 ? 'disabled' : ''}>✨ Regrouper 10 cristaux → 1 sac</button>
-        <button class="wood-btn ${cargo.sacs >= 10 ? 'gold-action' : ''}" id="ex-b2ch" ${cargo.sacs < 10 ? 'disabled' : ''}>💰 Regrouper 10 sacs → 1 coffre</button>
-        <button class="wood-btn" id="ex-ch2b" ${cargo.coffres < 1 ? 'disabled' : ''}>🧰 Casser 1 coffre → 10 sacs</button>
-        <button class="wood-btn" id="ex-b2c" ${cargo.sacs < 1 ? 'disabled' : ''}>💰 Casser 1 sac → 10 cristaux</button>
-      </div>
-
-      <div class="board-row">
-        <button class="validate-btn" id="btn-validate">✓ VALIDER LA CARGAISON</button>
-        <button class="wood-btn" id="btn-help">💡 Aide illustrée</button>
-        <button class="wood-btn" id="btn-tts">📖 Lire l'aide</button>
-        <button class="wood-btn" id="btn-skip">⏭ Passer cette étape</button>
-        <button class="wood-btn" id="btn-pause">⏸ Pause</button>
-      </div>
-
-      <footer class="board-footer">
-        <span>Niveau <strong>${classeActive.code}</strong> sélectionné (${classeActive.resume} - mission ${classeActive.seed})</span>
-        <div class="footer-pills">
-          <button class="mini-pill" id="btn-calme">😌 Mode calme : ${modeCalme ? 'activé' : 'désactivé'}</button>
-          <button class="mini-pill" id="btn-accompagnee">👥 Version accompagnée</button>
-          <button class="mini-pill" id="btn-reset">🗺 Retour à la carte / Sortir</button>
+        <div class="board-row">
+          <button class="validate-btn" id="btn-validate">✓ VALIDER LA CARGAISON</button>
+          <button class="wood-btn" id="btn-help">💡 Aide illustrée</button>
+          <button class="wood-btn" id="btn-tts">📖 Lire l'aide</button>
+          <button class="wood-btn" id="btn-skip">⏭ Passer cette étape</button>
+          <button class="wood-btn" id="btn-pause">⏸ Pause</button>
         </div>
-      </footer>
-    </main>
-  `;
 
-  hudTop.querySelectorAll<HTMLButtonElement>('.class-tab').forEach((btn) => {
+        <footer class="board-footer">
+          <span>J01 · Niveau <strong>${classeActive.code}</strong> (${classeActive.resume})</span>
+          <div class="footer-pills">
+            <button class="mini-pill" id="btn-calme">😌 Mode calme : ${modeCalme ? 'activé' : 'désactivé'}</button>
+            <button class="mini-pill" id="btn-accompagnee">👥 Version accompagnée</button>
+            <button class="mini-pill" id="btn-reset">🗺 Recommencer</button>
+          </div>
+        </footer>
+      </main>
+    `;
+
+    document.getElementById('add-coffre')?.addEventListener('click', () => adjustCargo('coffres', 1));
+    document.getElementById('sub-coffre')?.addEventListener('click', () => adjustCargo('coffres', -1));
+    document.getElementById('add-sac')?.addEventListener('click', () => adjustCargo('sacs', 1));
+    document.getElementById('sub-sac')?.addEventListener('click', () => adjustCargo('sacs', -1));
+    document.getElementById('add-cristal')?.addEventListener('click', () => adjustCargo('cristaux', 1));
+    document.getElementById('sub-cristal')?.addEventListener('click', () => adjustCargo('cristaux', -1));
+    document.getElementById('ex-c2b')?.addEventListener('click', () => doExchange('c2b'));
+    document.getElementById('ex-b2ch')?.addEventListener('click', () => doExchange('b2ch'));
+    document.getElementById('ex-ch2b')?.addEventListener('click', () => doExchange('ch2b'));
+    document.getElementById('ex-b2c')?.addEventListener('click', () => doExchange('b2c'));
+    document.getElementById('btn-validate')?.addEventListener('click', validateJ01);
+    document.getElementById('btn-tts')?.addEventListener('click', () => speak(ch.aideAudio));
+    document.getElementById('btn-skip')?.addEventListener('click', () => {
+      j01Idx = (j01Idx + 1) % j01Steps.length;
+      cargo = { ...currentJ01Step().cargoInitial };
+      phareAllume = false;
+      feedback = '';
+      feedbackKind = '';
+      render();
+      syncScene();
+    });
+  } else {
+    const step = currentJ02Step();
+    hudBottom.innerHTML = `
+      <section class="luma-dialogue" aria-live="polite">
+        ${LUMA_SVG}
+        <div class="speech-bubble">
+          <h2>J02 · ${classeActive.code} · ${step.titre}</h2>
+          <p>${step.consigne}</p>
+          <p><strong>Opération :</strong> ${step.expression} · <strong>Automates réparés :</strong> ${j02AutomatesRepares}</p>
+        </div>
+      </section>
+
+      <main class="control-board">
+        ${feedback ? `<div class="feedback-banner ${feedbackKind}" role="status">${feedback}</div>` : ''}
+        ${showHelp ? `<div class="help-drawer">💡 <strong>Aide illustrée :</strong> ${step.aideIllustree}</div>` : ''}
+        ${modeAccompagne ? `<div class="help-drawer">👥 <strong>Atelier calcul posé (adulte) :</strong> ${step.versionAccompagnee}</div>` : ''}
+
+        <div class="board-row">
+          ${step.strategiesExemples.map((s) => `<button class="wood-btn ${j02Strategie === s.expression ? 'gold-action' : ''}" data-strat="${s.expression}">⚙️ Stratégie : ${s.label}</button>`).join('')}
+        </div>
+
+        <div class="board-row">
+          <label for="j02-answer-input"><strong>Ta réponse :</strong></label>
+          <input id="j02-answer-input" type="text" inputmode="numeric" value="${j02Reponse}" placeholder="Résultat" style="font-size:20px;padding:8px 14px;border-radius:10px;border:2px solid #92400e;width:150px;" />
+          <button class="validate-btn" id="btn-j02-validate">✓ RÉPARER L’AUTOMATE</button>
+        </div>
+
+        <div class="board-row">
+          <button class="wood-btn" id="btn-help">💡 Aide illustrée</button>
+          <button class="wood-btn" id="btn-tts">📖 Lire l'aide</button>
+          <button class="wood-btn" id="btn-skip">⏭ Passer cette étape</button>
+          <button class="wood-btn" id="btn-pause">⏸ Pause</button>
+        </div>
+
+        <footer class="board-footer">
+          <span>J02 · Le Royaume des Calculs · Niveau <strong>${classeActive.code}</strong></span>
+          <div class="footer-pills">
+            <button class="mini-pill" id="btn-calme">😌 Mode calme : ${modeCalme ? 'activé' : 'désactivé'}</button>
+            <button class="mini-pill" id="btn-accompagnee">👥 Calcul posé (adulte)</button>
+            <button class="mini-pill" id="btn-reset">🗺 Recommencer</button>
+          </div>
+        </footer>
+      </main>
+    `;
+
+    hudBottom.querySelectorAll<HTMLButtonElement>('[data-strat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        j02Strategie = btn.dataset.strat ?? '';
+        render();
+        syncScene();
+      });
+    });
+
+    const ansInput = document.getElementById('j02-answer-input') as HTMLInputElement | null;
+    ansInput?.addEventListener('input', (e) => {
+      j02Reponse = (e.target as HTMLInputElement).value;
+    });
+    ansInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') validateJ02();
+    });
+    document.getElementById('btn-j02-validate')?.addEventListener('click', validateJ02);
+    document.getElementById('btn-tts')?.addEventListener('click', () => speak(step.aideAudio));
+    document.getElementById('btn-skip')?.addEventListener('click', () => {
+      j02Idx = (j02Idx + 1) % j02Steps.length;
+      j02Strategie = '';
+      j02Reponse = '';
+      j02AutomateActif = false;
+      feedback = '';
+      feedbackKind = '';
+      render();
+      syncScene();
+    });
+  }
+
+  hudTop.querySelectorAll<HTMLButtonElement>('[data-game]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const g = btn.dataset.game as GameId | undefined;
+      if (g) selectGame(g);
+    });
+  });
+
+  hudTop.querySelectorAll<HTMLButtonElement>('[data-cls]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const found = CLASSES.find((c) => c.code === btn.dataset.cls);
       if (found) selectClass(found);
     });
   });
 
-  document.getElementById('add-coffre')?.addEventListener('click', () => adjustCargo('coffres', 1));
-  document.getElementById('sub-coffre')?.addEventListener('click', () => adjustCargo('coffres', -1));
-  document.getElementById('add-sac')?.addEventListener('click', () => adjustCargo('sacs', 1));
-  document.getElementById('sub-sac')?.addEventListener('click', () => adjustCargo('sacs', -1));
-  document.getElementById('add-cristal')?.addEventListener('click', () => adjustCargo('cristaux', 1));
-  document.getElementById('sub-cristal')?.addEventListener('click', () => adjustCargo('cristaux', -1));
-
-  document.getElementById('ex-c2b')?.addEventListener('click', () => doExchange('c2b'));
-  document.getElementById('ex-b2ch')?.addEventListener('click', () => doExchange('b2ch'));
-  document.getElementById('ex-ch2b')?.addEventListener('click', () => doExchange('ch2b'));
-  document.getElementById('ex-b2c')?.addEventListener('click', () => doExchange('b2c'));
-
-  document.getElementById('btn-validate')?.addEventListener('click', validate);
-  document.getElementById('btn-help')?.addEventListener('click', () => { showHelp = !showHelp; render(); });
-  document.getElementById('btn-tts')?.addEventListener('click', () => speak(ch.aideAudio));
-  document.getElementById('btn-skip')?.addEventListener('click', () => {
-    currentIdx = (currentIdx + 1) % steps.length;
-    cargo = { ...currentStep().cargoInitial };
-    phareAllume = false;
-    feedback = '';
-    feedbackKind = '';
+  document.getElementById('btn-help')?.addEventListener('click', () => {
+    showHelp = !showHelp;
     render();
-    syncScene();
   });
   document.getElementById('btn-calme')?.addEventListener('click', () => {
     modeCalme = !modeCalme;
@@ -313,22 +524,20 @@ function render(): void {
     modeAccompagne = !modeAccompagne;
     render();
   });
-  document.getElementById('btn-pause')?.addEventListener('click', () => {
+  const onPause = () => {
     feedback = 'Partie mise en pause. Ta progression est conservée.';
     feedbackKind = 'ok';
     render();
-  });
-  document.getElementById('btn-pause-top')?.addEventListener('click', () => {
-    feedback = 'Partie mise en pause. Ta progression est conservée.';
-    feedbackKind = 'ok';
-    render();
-  });
+  };
+  document.getElementById('btn-pause')?.addEventListener('click', onPause);
+  document.getElementById('btn-pause-top')?.addEventListener('click', onPause);
   document.getElementById('btn-reset')?.addEventListener('click', () => selectClass(classeActive));
 }
 
 render();
 
-const scene = new J01UnCoffreDixSacsScene();
+const j01Scene = new J01UnCoffreDixSacsScene();
+const j02Scene = new J02AtelierComplementsScene();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'phaser-root',
@@ -342,10 +551,12 @@ const game = new Phaser.Game({
   audio: {
     noAudio: true,
   },
-  scene: [scene],
+  scene: [j01Scene, j02Scene],
 });
 
+phaserGame = game;
 game.events.once('ready', () => {
-  phaserScene = scene;
+  j01SceneRef = j01Scene;
+  j02SceneRef = j02Scene;
   syncScene();
 });
