@@ -484,11 +484,6 @@ function renderHome(): void {
 
     <footer class="home-bottombar">
       <div class="home-bottom-group">
-        <button class="parchment-btn" id="home-btn-libre">🗺 Mode Libre (J01)</button>
-        <button class="parchment-btn" id="home-btn-defis">✨ Défi Calculs (J02)</button>
-        <button class="parchment-btn" id="home-btn-j03">🥧 Pâtisserie (J03)</button>
-      </div>
-      <div class="home-bottom-group">
         <button class="parchment-btn" id="home-btn-son">🔊 Son : ${sonActive ? 'Activé' : 'Désactivé'}</button>
         <button class="parchment-btn" id="home-btn-parents">❓ Aide / Parents</button>
       </div>
@@ -517,9 +512,6 @@ function renderHome(): void {
     modeCalme = !modeCalme;
     render();
   });
-  document.getElementById('home-btn-libre')?.addEventListener('click', () => launchGame('J01'));
-  document.getElementById('home-btn-defis')?.addEventListener('click', () => launchGame('J02'));
-  document.getElementById('home-btn-j03')?.addEventListener('click', () => launchGame('J03'));
   document.getElementById('home-btn-son')?.addEventListener('click', () => {
     sonActive = !sonActive;
     render();
