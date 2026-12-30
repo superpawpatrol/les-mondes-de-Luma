@@ -105,3 +105,16 @@ export {
   genererItemCe2PhareEcritures,
   genererItemCe2RiviereGraduee,
 } from './games/j01/ce2Parcours.js';
+export {
+  type Cm1Period,
+  type CargoCm1,
+  type Cm1EcritureItem,
+  type Cm1RiviereItem,
+  maxForCm1Period,
+  cargoCm1Value,
+  toCanonicalCm1,
+  isCanonicalCm1,
+  evaluerCargaisonCm1,
+  genererItemCm1PhareEcritures,
+  genererItemCm1RiviereGraduee,
+} from './games/j01/cm1Parcours.js';

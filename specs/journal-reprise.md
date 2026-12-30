@@ -26,15 +26,19 @@
 - Commit `d0adaefbb8557252fb8b2e2f59a5eef1760ee847` : `cpParcours.ts`, 1 000 tirages Vitest, fiche imprimable CP, Playwright.
 
 ## Lot 8 — J01 • L’Archipel des Nombres — Jalon 0.5 : Parcours CE2 complet (2026-12-30)
+- Commits `320b9e017a9150a6201b0efe56413595fe97d310` et `c26f14156b02b04691564bddc451195f53d954ef` : `ce2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CE2, correctif TS2375.
+
+## Lot 9 — J01 • L’Archipel des Nombres — Jalon 0.6 : Parcours CM1 complet (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j01/ce2Parcours.ts` : extension de la cargaison au millier (`CargoCe2`), échange `10 coffres → 1 caisse`, règle prioritaire libre vs canonique sur `4 050`, générateurs reproductibles pour « Le phare des écritures » (zéros intercalés, espace des milliers, nombre de centaines) et « La rivière graduée » jusqu'à `10 000` (`P1`, `P2_P3`, `P4_P5`).
-- `packages/shared/src/index.ts` : réexport de `ce2Parcours.js`.
-- `packages/shared/test/j01.ce2Parcours.test.ts` : tests Vitest couvrant 1 000 tirages reproductibles par générateur, cas limites (`0`, `100`, `1 000`, `4 050`, `10 000`) et cas ambigu `40 coffres + 5 sacs`.
-- `docs/fiches/j01-ce2-fiche-imprimable.md` : fiche imprimable CE2 avec critères observables hors écran.
+- `packages/shared/src/games/j01/cm1Parcours.ts` : `CargoCm1` (6 rangs jusqu'à `999 999`), règle prioritaire libre vs canonique sur `405 070`, générateurs reproductibles pour « Le phare des écritures » (zéros intercalés sur 6 chiffres, classes de 3 chiffres, nombre de milliers) et « La rivière graduée » (comparaison, rangement, encadrement au millier).
+- `packages/shared/src/index.ts` : réexport de `cm1Parcours.js`.
+- `packages/shared/test/j01.cm1Parcours.test.ts` : tests Vitest couvrant 1 000 tirages reproductibles par générateur, cas limites (`0`, `100`, `1 000`, `405 070`, `999 999`) et cas ambigu `405 milliers + 7 dizaines`.
+- `docs/fiches/j01-cm1-fiche-imprimable.md` : fiche imprimable CM1 avec critères observables hors écran.
 
 ### 2. Limites observées
-- Tests TypeScript, Vitest (1 000 tirages CE2) et Playwright non encore exécutés dans cet environnement distant ; exécution requise sur l'hôte Windows ou Debian 13.
+- Tests TypeScript, Vitest (1 000 tirages CM1) et Playwright non encore exécutés dans cet environnement distant ; exécution requise sur l'hôte Windows ou Debian 13.
+- Les repères fins P1–P5 de l'annexe Cycle 3 (BO n° 16 du 17 avril 2025) restent à vérifier page par page sur le PDF complet.
 
 ### 3. Prochain jalon
-- **Jalon 0.6** : développer les parcours **CM1** (jusqu'à `999 999`, `405 070`), **CM2** (jusqu'à `999 999 999`, populations de ports) et la **passerelle 6e** (milliard).
+- **Jalon 0.7** : développer le parcours **CM2** (jusqu'à `999 999 999`, populations fictives de ports) et la **passerelle 6e** (milliard).
