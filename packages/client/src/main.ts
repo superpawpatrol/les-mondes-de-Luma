@@ -1,11 +1,15 @@
 import Phaser from 'phaser';
 import {
-  applyExchange,
+  buildCe1Mission,
+  buildCpMission,
   cargoValue,
-  evaluateChallenge,
-  generateJ01Mission,
+  casserCoffreEnSacs,
+  casserSacEnCristaux,
+  evaluerCargaison,
+  regrouperCristauxEnSac,
+  regrouperSacsEnCoffre,
   type Cargo,
-  type J01Mission,
+  type J01StepSpec,
 } from '@luma/shared';
 import { J01UnCoffreDixSacsScene } from './scenes/J01UnCoffreDixSacsScene';
 import './styles.css';
@@ -37,18 +41,28 @@ const LUMA_SVG = `
   <path d="M22 47 Q32 53 42 47" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
 </svg>`;
 
+function getStepsForClass(cls: ClasseInfo): J01StepSpec[] {
+  return cls.code === 'CP' ? buildCpMission(cls.seed) : buildCe1Mission(cls.seed);
+}
+
 const app = document.getElementById('app')!;
 
-let classeActive: ClasseInfo = CLASSES[0];
-let mission: J01Mission = generateJ01Mission(classeActive.seed);
+let classeActive: ClasseInfo = CLASSES[0]!;
+let steps: J01StepSpec[] = getStepsForClass(classeActive);
 let currentIdx = 0;
-let cargo: Cargo = { ...mission.challenges[0].initialCargo };
+let cargo: Cargo = { ...steps[0]!.cargoInitial };
 let modeCalme = false;
+let modeAccompagne = false;
 let phareAllume = false;
 let feedback = '';
 let feedbackKind: 'ok' | 'err' | '' = '';
 let showHelp = false;
 let phaserScene: J01UnCoffreDixSacsScene | null = null;
+let phaserCanvas: HTMLCanvasElement | null = null;
+
+function currentStep(): J01StepSpec {
+  return steps[currentIdx] ?? steps[0]!;
+}
 
 function syncScene(): void {
   phaserScene?.setStateFromDom(cargo, phareAllume, modeCalme);
@@ -64,9 +78,9 @@ function speak(text: string): void {
 
 function selectClass(cls: ClasseInfo): void {
   classeActive = cls;
-  mission = generateJ01Mission(cls.seed);
+  steps = getStepsForClass(cls);
   currentIdx = 0;
-  cargo = { ...mission.challenges[0].initialCargo };
+  cargo = { ...currentStep().cargoInitial };
   phareAllume = false;
   feedback = '';
   feedbackKind = '';
@@ -83,17 +97,19 @@ function adjustCargo(field: keyof Cargo, delta: number): void {
   syncScene();
 }
 
-function doExchange(
-  kind: 'ten_crystals_to_bag' | 'ten_bags_to_chest' | 'chest_to_ten_bags' | 'bag_to_ten_crystals',
-): void {
-  const res = applyExchange(cargo, kind);
-  if (res.ok && res.cargo) {
-    cargo = res.cargo;
+function doExchange(kind: 'c2b' | 'b2ch' | 'ch2b' | 'b2c'): void {
+  const before = `${cargo.coffres}-${cargo.sacs}-${cargo.cristaux}`;
+  if (kind === 'c2b') cargo = regrouperCristauxEnSac(cargo);
+  if (kind === 'b2ch') cargo = regrouperSacsEnCoffre(cargo);
+  if (kind === 'ch2b') cargo = casserCoffreEnSacs(cargo);
+  if (kind === 'b2c') cargo = casserSacEnCristaux(cargo);
+  const after = `${cargo.coffres}-${cargo.sacs}-${cargo.cristaux}`;
+  if (before !== after) {
     feedback = '';
     feedbackKind = '';
     phaserScene?.playExchangeFeedback();
   } else {
-    feedback = res.reason ?? 'Échange impossible avec la cargaison actuelle.';
+    feedback = 'Échange impossible avec la cargaison actuelle.';
     feedbackKind = 'err';
   }
   render();
@@ -101,16 +117,16 @@ function doExchange(
 }
 
 function validate(): void {
-  const ch = mission.challenges[currentIdx];
-  const res = evaluateChallenge(ch, cargo);
-  if (res.ok) {
+  const ch = currentStep();
+  const res = evaluerCargaison(cargo, ch.cible, ch.mode);
+  if (res.valide) {
     phareAllume = true;
-    feedback = `Bravo ! ${res.feedback}`;
+    feedback = res.message;
     feedbackKind = 'ok';
-    if (currentIdx < mission.challenges.length - 1) {
+    if (currentIdx < steps.length - 1) {
       setTimeout(() => {
         currentIdx += 1;
-        cargo = { ...mission.challenges[currentIdx].initialCargo };
+        cargo = { ...currentStep().cargoInitial };
         phareAllume = false;
         feedback = '';
         feedbackKind = '';
@@ -119,7 +135,7 @@ function validate(): void {
       }, 1100);
     }
   } else {
-    feedback = res.feedback;
+    feedback = res.indice ? `${res.message} ${res.indice}` : res.message;
     feedbackKind = 'err';
   }
   render();
@@ -127,10 +143,10 @@ function validate(): void {
 }
 
 function render(): void {
-  const ch = mission.challenges[currentIdx];
+  const ch = currentStep();
   const total = cargoValue(cargo);
-  const progressPct = Math.round(((currentIdx + 1) / mission.challenges.length) * 100);
-  const stars = '★'.repeat(currentIdx + 1) + '☆'.repeat(mission.challenges.length - currentIdx - 1);
+  const progressPct = Math.round(((currentIdx + 1) / steps.length) * 100);
+  const stars = '★'.repeat(currentIdx + 1) + '☆'.repeat(steps.length - currentIdx - 1);
 
   document.body.classList.toggle('mode-calme', modeCalme);
 
@@ -156,7 +172,7 @@ function render(): void {
 
       <div class="mission-hud">
         <div class="mission-pill">
-          <span class="m-title">Mission ${classeActive.seed} · Défi ${currentIdx + 1} / ${mission.challenges.length}</span>
+          <span class="m-title">Mission ${classeActive.seed} · Défi ${currentIdx + 1} / ${steps.length}</span>
           <div class="mission-bar">
             <div class="mission-track"><div class="mission-fill" style="width:${progressPct}%"></div></div>
             <span class="mission-stars" aria-label="Progression">${stars}</span>
@@ -174,15 +190,16 @@ function render(): void {
     <section class="luma-dialogue" aria-live="polite">
       <div class="luma-mascot-wrap">${LUMA_SVG}</div>
       <div class="speech-bubble">
-        <h2>${classeActive.code} · ${ch.title}</h2>
-        <p>${ch.prompt}</p>
+        <h2>${classeActive.code} · ${ch.titre}</h2>
+        <p>${ch.consigne}</p>
         <p><strong>Cargaison actuelle :</strong> ${cargo.coffres} coffre${cargo.coffres > 1 ? 's' : ''}, ${cargo.sacs} sac${cargo.sacs > 1 ? 's' : ''}, ${cargo.cristaux} cristal${cargo.cristaux > 1 ? 'ux' : ''} (total : ${total}).</p>
       </div>
     </section>
 
     <main class="control-board">
       ${feedback ? `<div class="feedback-banner ${feedbackKind}" role="status">${feedback}</div>` : ''}
-      ${showHelp ? `<div class="help-drawer">💡 <strong>Aide :</strong> 10 cristaux (1) = 1 sac (10) · 10 sacs (10) = 1 coffre (100). Utilise les boutons d'échange pour regrouper ou casser ta cargaison sans changer sa valeur.</div>` : ''}
+      ${showHelp ? `<div class="help-drawer">💡 <strong>Aide illustrée :</strong> ${ch.aideIllustree}</div>` : ''}
+      ${modeAccompagne ? `<div class="help-drawer">👥 <strong>Version accompagnée (adulte) :</strong> ${ch.versionAccompagnee}</div>` : ''}
 
       <div class="board-row">
         <div class="pill-cluster">
@@ -225,7 +242,6 @@ function render(): void {
     </main>
   `;
 
-  // Réattacher le canvas Phaser s'il existe déjà
   const root = document.getElementById('phaser-root')!;
   if (phaserCanvas && phaserCanvas.parentElement !== root) {
     root.appendChild(phaserCanvas);
@@ -245,18 +261,18 @@ function render(): void {
   document.getElementById('add-cristal')?.addEventListener('click', () => adjustCargo('cristaux', 1));
   document.getElementById('sub-cristal')?.addEventListener('click', () => adjustCargo('cristaux', -1));
 
-  document.getElementById('ex-c2b')?.addEventListener('click', () => doExchange('ten_crystals_to_bag'));
-  document.getElementById('ex-b2ch')?.addEventListener('click', () => doExchange('ten_bags_to_chest'));
-  document.getElementById('ex-ch2b')?.addEventListener('click', () => doExchange('chest_to_ten_bags'));
-  document.getElementById('ex-b2c')?.addEventListener('click', () => doExchange('bag_to_ten_crystals'));
+  document.getElementById('ex-c2b')?.addEventListener('click', () => doExchange('c2b'));
+  document.getElementById('ex-b2ch')?.addEventListener('click', () => doExchange('b2ch'));
+  document.getElementById('ex-ch2b')?.addEventListener('click', () => doExchange('ch2b'));
+  document.getElementById('ex-b2c')?.addEventListener('click', () => doExchange('b2c'));
 
   document.getElementById('btn-validate')?.addEventListener('click', validate);
   document.getElementById('btn-help')?.addEventListener('click', () => { showHelp = !showHelp; render(); });
   document.getElementById('btn-help-top')?.addEventListener('click', () => { showHelp = !showHelp; render(); });
-  document.getElementById('btn-tts')?.addEventListener('click', () => speak(`${ch.title}. ${ch.prompt}`));
+  document.getElementById('btn-tts')?.addEventListener('click', () => speak(ch.aideAudio));
   document.getElementById('btn-skip')?.addEventListener('click', () => {
-    currentIdx = (currentIdx + 1) % mission.challenges.length;
-    cargo = { ...mission.challenges[currentIdx].initialCargo };
+    currentIdx = (currentIdx + 1) % steps.length;
+    cargo = { ...currentStep().cargoInitial };
     phareAllume = false;
     feedback = '';
     feedbackKind = '';
@@ -267,6 +283,10 @@ function render(): void {
     modeCalme = !modeCalme;
     render();
     syncScene();
+  });
+  document.getElementById('btn-accompagnee')?.addEventListener('click', () => {
+    modeAccompagne = !modeAccompagne;
+    render();
   });
   document.getElementById('btn-pause')?.addEventListener('click', () => {
     feedback = 'Partie mise en pause. Ta progression est conservée.';
@@ -281,7 +301,6 @@ function render(): void {
   document.getElementById('btn-reset')?.addEventListener('click', () => selectClass(classeActive));
 }
 
-let phaserCanvas: HTMLCanvasElement | null = null;
 render();
 
 const scene = new J01UnCoffreDixSacsScene();
