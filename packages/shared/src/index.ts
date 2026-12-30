@@ -133,3 +133,12 @@ export {
   genererItemCm2RiviereGraduee,
   buildPasserelle6eMilliard,
 } from './games/j01/cm2Parcours.js';
+export {
+  type ClasseDepart,
+  type ClasseArrivee,
+  type PasserelleSpec,
+  type EtatBilanClasse,
+  type ResultatPasserelle,
+  J01_PASSERELLES,
+  executerPasserelle,
+} from './games/j01/passerelles.js';

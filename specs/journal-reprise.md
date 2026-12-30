@@ -32,16 +32,17 @@
 - Commit `bead5879810e711111af9057c43a1f571396028b` : `cm1Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CM1.
 
 ## Lot 10 — J01 • L’Archipel des Nombres — Jalon 0.7 : Parcours CM2 complet et passerelle 6e (2026-12-30)
+- Commit `425ca5434a675d41be784c621d829f4b2f3b2cd6` : `cm2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CM2.
+
+## Lot 11 — J01 • L’Archipel des Nombres — Jalon 0.8 : Les cinq passerelles (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j01/cm2Parcours.ts` : `ClassesCm2` (millions, milliers, unités simples jusqu'à `999 999 999`), règle prioritaire libre vs canonique sur `1 250 milliers`, générateurs reproductibles pour « Le phare des écritures » (zéros intercalés sur 9 chiffres, nombre de millions) et « La rivière graduée » (comparaison/rangement de populations fictives de ports, encadrement au million), et passerelle facultative 6e (`horsBilan: true`, milliard).
-- `packages/shared/src/index.ts` : réexport de `cm2Parcours.js`.
-- `packages/shared/test/j01.cm2Parcours.test.ts` : tests Vitest couvrant 1 000 tirages reproductibles par générateur, cas limites (`0`, `100`, `1 000`, `12 040 005`, `999 999 999`) et passerelle 6e.
-- `docs/fiches/j01-cm2-fiche-imprimable.md` : fiche imprimable CM2 avec critères observables hors écran.
+- `packages/shared/src/games/j01/passerelles.ts` : cinq passerelles facultatives (`CP→CE1`, `CE1→CE2`, `CE2→CM1`, `CM1→CM2`, `CM2→6e`) avec une seule nouveauté accessible par transition, manipulation guidée, essai inédit, retour immédiat et isolation stricte (`horsBilan: true`).
+- `packages/shared/src/index.ts` : réexport de `passerelles.js`.
+- `packages/shared/test/j01.passerelles.test.ts` : tests Vitest vérifiant chaque sortie et prouvant que `niveauCourant` et `scoresClasse` restent inchangés.
 
 ### 2. Limites observées
-- Tests TypeScript, Vitest (1 000 tirages CM2) et Playwright non encore exécutés dans cet environnement distant ; exécution requise sur l'hôte Windows ou Debian 13.
-- Les 5 niveaux CP → CM2 sont désormais implémentés dans `@luma/shared` ; l'intégration du sélecteur multi-classes dans l'UI client (`mountJ01Dom.ts`) et la validation E2E complète sur hôte restent à finaliser.
+- Tests TypeScript, Vitest et Playwright non encore exécutés dans cet environnement distant ; exécution requise sur l'hôte Windows ou Debian 13.
 
 ### 3. Prochain jalon
-- **Jalon 0.8 (Fermeture J01)** : intégrer le sélecteur de classe CP–CM2 et passerelles dans le client Phaser 4 / DOM, exécuter la suite complète (`typecheck`, `vitest`, `playwright`) sur Windows et Debian 13, puis préparer le jeu suivant (`J02`).
+- **Jalon 0.9 / Recette finale J01** : validation complète sur hôte Windows et Debian 13 (`typecheck`, `vitest`, `playwright` hors ligne), puis passage au jeu suivant (`J02`).
