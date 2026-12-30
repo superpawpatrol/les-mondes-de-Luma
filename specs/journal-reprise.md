@@ -59,15 +59,18 @@
 - Commit `ae3650bb1b9151f963813340394e4a6fa7ac0fb3` : `cpParcours.ts`, 1 000 tirages Vitest, fiche imprimable CP.
 
 ## Lot 19 — J02 • Le Royaume des Calculs — Jalon 0.5 : Parcours CE2 complet (2026-12-30)
+- Commit `fde5357225a0e3b58b8a250352ebb11323eda9c8` : `ce2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CE2.
+
+## Lot 20 — J02 • Le Royaume des Calculs — Jalon 0.6 : Parcours CM1 complet (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j02/ce2Parcours.ts` : générateurs reproductibles par graine des 3 ateliers CE2 (compléments ≤ 10 000 sur P1–P5, tables dans les deux sens `direct`/`inverse`, comparaison calcul mental / calcul posé / ordre de grandeur).
-- `packages/shared/src/index.ts` : exports du parcours CE2 J02.
-- `packages/shared/test/j02.ce2Parcours.test.ts` : 1 000 tirages reproductibles Vitest vérifiant les bornes P1–P5, les deux sens des tables et les deux modes mental/posé.
-- `docs/fiches/j02-ce2-tables-et-estimation.md` : fiche imprimable CE2 + critères observables adulte.
+- `packages/shared/src/games/j02/cm1Parcours.ts` : générateurs reproductibles par graine des 3 ateliers CM1 (distributivité `× 5 = × 10 ÷ 2`, préparation de lots par division euclidienne `0 <= r < d`, `d != 0`, contrôle par opération inverse).
+- `packages/shared/src/index.ts` : exports du parcours CM1 J02.
+- `packages/shared/test/j02.cm1Parcours.test.ts` : 1 000 tirages reproductibles Vitest vérifiant les bornes P1–P5, `0 <= r < d`, `d != 0` et la détection `reste_superieur_au_diviseur`.
+- `docs/fiches/j02-cm1-lots-et-division.md` : fiche imprimable CM1 + critères observables adulte.
 
 ### 2. Limites observées
 - Aucun test exécuté dans cet environnement distant ; validation locale requise (`npm test`).
 
 ### 3. Prochain jalon
-- **J02 — Jalon 0.6** : Parcours CM1 complet (préparer des lots par multiplication ou division euclidienne `0 <= r < d`, `d != 0`, vérifier par opération inverse, 1 000 tirages Vitest et fiche imprimable CM1).
+- **J02 — Jalon 0.7** : Parcours CM2 complet et passerelle 6e (contrôle d’opérations avec entiers et décimaux, explication d’un ordre de grandeur, choix de procédure avec décimaux dans un problème inédit isolé du bilan CM2).

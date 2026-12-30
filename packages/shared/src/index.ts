@@ -181,3 +181,12 @@ export {
   genererForgeTablesCe2,
   genererMoteurComparerCe2,
 } from './games/j02/ce2Parcours.js';
+export {
+  type J02Cm1Period,
+  type J02Cm1LotDivisionItem,
+  type J02Cm1MoteurInverseItem,
+  maxForJ02Cm1Period,
+  genererAtelierComplementsCm1,
+  genererForgeLotsCm1,
+  genererMoteurInverseCm1,
+} from './games/j02/cm1Parcours.js';
