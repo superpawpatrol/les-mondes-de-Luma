@@ -208,3 +208,80 @@ export {
   J02_PASSERELLES,
   executerPasserelleJ02,
 } from './games/j02/passerelles.js';
+export {
+  type FractionExacte,
+  type ErreurJ03,
+  type J03StepKind,
+  type GaletteDecoupe,
+  type J03StepSpec,
+  type J03Evaluation,
+  pgcd,
+  simplifierFraction,
+  fractionsEgales,
+  parseQuantiteExacte,
+  sontPartsEgales,
+  evaluerTablePartagesCe1,
+  buildJ03Ce1Mission,
+} from './games/j03/tableDesPartages.js';
+export {
+  type J03Ce1Period,
+  type J03Ce1Atelier,
+  type J03Ce1TableItem,
+  type J03Ce1RubanItem,
+  type J03Ce1LivreItem,
+  denominateursPourPeriodeCe1,
+  nomFractionCe1,
+  genererTablePartagesCe1,
+  genererRubanMesureCe1,
+  genererLivreEquivalencesCe1,
+  verifierReponseTableCe1,
+} from './games/j03/ce1Parcours.js';
+export {
+  type J03CpPeriod,
+  type J03CpPartageItem,
+  type J03CpRubanItem,
+  type J03CpEvaluationPartage,
+  maxBiscuitsPourPeriodeCp,
+  buildJ03CpMission,
+  evaluerPartageCp,
+  genererTablePartagesCp,
+  genererRubanComparaisonCp,
+} from './games/j03/cpParcours.js';
+export {
+  type J03Ce2Period,
+  type J03Ce2RubanGraduationItem,
+  type J03Ce2EquivalenceItem,
+  type J03Ce2EvalGraduation,
+  denominateursPourPeriodeCe2,
+  genererRubanGraduationCe2,
+  evaluerPlacementGraduationCe2,
+  genererEquivalenceSuperpositionCe2,
+} from './games/j03/ce2Parcours.js';
+export {
+  type J03Cm1Period,
+  type J03Cm1SuperieurUniteItem,
+  type J03Cm1DecimalLienItem,
+  type J03Cm1EvalDecimal,
+  genererQuantiteSuperieureUniteCm1,
+  genererLienDecimalCm1,
+  evaluerEcritureDecimaleCm1,
+} from './games/j03/cm1Parcours.js';
+export {
+  type J03Cm2Period,
+  type J03Cm2ComparaisonDecimauxItem,
+  type J03Cm2RecetteEquivalencesItem,
+  type J03Passerelle6eQuotientItem,
+  type J03Cm2EvalComparaison,
+  comparerFractionsExactes,
+  genererComparaisonDecimauxCm2,
+  evaluerComparaisonCm2,
+  genererRecetteEquivalencesCm2,
+  buildJ03Passerelle6eQuotient,
+  verifierQuotientPasserelle6e,
+} from './games/j03/cm2Parcours.js';
+export {
+  type J03PasserelleSpec,
+  type J03ResultatPasserelle,
+  J03_PASSERELLES,
+  executerPasserelleJ03,
+} from './games/j03/passerelles.js';
