@@ -83,16 +83,16 @@ export function evaluerCargaisonCe2(
 ): EvaluationResult {
   const valeurTotale = cargoCe2Value(cargo);
   if (valeurTotale !== cible) {
-    return {
+    const base: EvaluationResult = {
       valide: false,
       valeurTotale,
       code: 'valeur_incorrecte',
       message: `Ta cargaison vaut ${valeurTotale}, mais le phare attend ${cible}.`,
-      indice:
-        cible === 4050 && valeurTotale === 450
-          ? 'Attention au zéro intercalé : 4 050 comporte 4 caisses (milliers), 0 coffre (centaine) et 5 sacs.'
-          : undefined,
     };
+    if (cible === 4050 && valeurTotale === 450) {
+      base.indice = 'Attention au zéro intercalé : 4 050 comporte 4 caisses (milliers), 0 coffre (centaine) et 5 sacs.';
+    }
+    return base;
   }
 
   if (mode === 'libre') {
