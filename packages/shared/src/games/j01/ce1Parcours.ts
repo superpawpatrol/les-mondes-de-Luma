@@ -59,21 +59,23 @@ export function nombreEnLettresFr(n: number): string {
   const parts: string[] = [];
 
   if (c === 1) parts.push('cent');
-  else if (c > 1) parts.push(`${unites[c]}-cent${r === 0 ? 's' : ''}`);
+  else if (c > 1) parts.push(`${unites[c] ?? ''}-cent${r === 0 ? 's' : ''}`);
 
   if (r > 0) {
     if (r < 20) {
-      parts.push(unites[r]);
+      parts.push(unites[r] ?? '');
     } else {
       const d = Math.floor(r / 10);
       const u = r % 10;
+      const diz = dizaines[d] ?? '';
+      const uni = unites[u] ?? '';
       if (d === 7 || d === 9) {
         const sub = 10 + u;
-        parts.push(d === 7 && u === 1 ? 'soixante-et-onze' : `${dizaines[d]}-${unites[sub]}`);
+        parts.push(d === 7 && u === 1 ? 'soixante-et-onze' : `${diz}-${unites[sub] ?? ''}`);
       } else if (d === 8) {
-        parts.push(u === 0 ? 'quatre-vingts' : `quatre-vingt-${unites[u]}`);
+        parts.push(u === 0 ? 'quatre-vingts' : `quatre-vingt-${uni}`);
       } else {
-        parts.push(u === 0 ? dizaines[d] : u === 1 ? `${dizaines[d]}-et-un` : `${dizaines[d]}-${unites[u]}`);
+        parts.push(u === 0 ? diz : u === 1 ? `${diz}-et-un` : `${diz}-${uni}`);
       }
     }
   }

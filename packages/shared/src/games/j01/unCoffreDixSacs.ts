@@ -144,7 +144,7 @@ export function evaluerCargaison(
 
 export function buildCe1Mission(seed = 42): J01StepSpec[] {
   const transferTargets = [508, 420, 603, 1000];
-  const transfertCible = transferTargets[Math.abs(seed) % transferTargets.length];
+  const transfertCible = transferTargets[Math.abs(seed) % transferTargets.length] ?? 508;
 
   return [
     {
