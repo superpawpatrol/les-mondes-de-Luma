@@ -5,28 +5,34 @@ import {
   buildCpMission,
   buildJ02Ce1Mission,
   buildJ02CpMission,
+  buildJ03Ce1Mission,
   cargoValue,
   casserCoffreEnSacs,
   casserSacEnCristaux,
   evaluerCargaison,
   evaluerStrategieJ02,
+  evaluerTablePartagesCe1,
   genererAtelierComplementsCe2,
   genererAtelierComplementsCm1,
   regrouperCristauxEnSac,
   regrouperSacsEnCoffre,
+  sontPartsEgales,
   type Cargo,
   type CatalogCluster,
   type CatalogDomain,
+  type GaletteDecoupe,
   type J01StepSpec,
   type J02StepSpec,
+  type J03StepSpec,
 } from '@luma/shared';
 import { J01UnCoffreDixSacsScene } from './scenes/J01UnCoffreDixSacsScene';
 import { J02AtelierComplementsScene } from './scenes/J02AtelierComplementsScene';
+import { J03TableDesPartagesScene } from './scenes/J03TableDesPartagesScene';
 import './styles/luma-tokens.css';
 import './styles.css';
 
 type ScreenMode = 'accueil' | 'jeu';
-type GameId = 'J01' | 'J02';
+type GameId = 'J01' | 'J02' | 'J03';
 type DomainFilter = 'all' | CatalogDomain;
 
 interface ClasseInfo {
@@ -110,7 +116,7 @@ const hudBottom = document.getElementById('hud-bottom')!;
 
 let ecranActif: ScreenMode = 'accueil';
 let jeuActif: GameId = 'J01';
-let classeActive: ClasseInfo = CLASSES[1]!; // Sélecteur affiché uniquement à l'intérieur des jeux
+let classeActive: ClasseInfo = CLASSES[1]!;
 let filtreDomaine: DomainFilter = 'all';
 let sonActive = true;
 let showParentInfo = false;
@@ -128,6 +134,15 @@ let j02Reponse = '';
 let j02AutomatesRepares = 0;
 let j02AutomateActif = false;
 
+const j03Steps: J03StepSpec[] = buildJ03Ce1Mission();
+let j03Idx = 0;
+let j03Decoupe: GaletteDecoupe = {
+  uniteRef: j03Steps[0]!.decoupeInitiale.uniteRef,
+  taillesParts: [...j03Steps[0]!.decoupeInitiale.taillesParts],
+  partsSelectionnees: [...j03Steps[0]!.decoupeInitiale.partsSelectionnees],
+};
+let j03GalettesServies = 0;
+
 let modeCalme = false;
 let modeAccompagne = false;
 let feedback = '';
@@ -136,6 +151,7 @@ let showHelp = false;
 
 let j01SceneRef: J01UnCoffreDixSacsScene | null = null;
 let j02SceneRef: J02AtelierComplementsScene | null = null;
+let j03SceneRef: J03TableDesPartagesScene | null = null;
 let phaserGame: Phaser.Game | null = null;
 
 function currentJ01Step(): J01StepSpec {
@@ -146,10 +162,14 @@ function currentJ02Step(): J02StepSpec {
   return j02Steps[j02Idx] ?? j02Steps[0]!;
 }
 
+function currentJ03Step(): J03StepSpec {
+  return j03Steps[j03Idx] ?? j03Steps[0]!;
+}
+
 function syncScene(): void {
   if (jeuActif === 'J01') {
     j01SceneRef?.setStateFromDom(cargo, phareAllume, modeCalme);
-  } else {
+  } else if (jeuActif === 'J02') {
     const step = currentJ02Step();
     const strat = step.strategiesExemples.find((s) => s.expression === j02Strategie);
     const transformations = strat
@@ -162,6 +182,16 @@ function syncScene(): void {
       transformations,
       automatesRepares: j02AutomatesRepares,
       automateActif: j02AutomateActif,
+      modeCalme,
+    });
+  } else {
+    const step = currentJ03Step();
+    j03SceneRef?.setStateFromDom({
+      titre: `J03 • ${step.titre}`,
+      taillesParts: j03Decoupe.taillesParts,
+      partsSelectionnees: j03Decoupe.partsSelectionnees,
+      galettesServies: j03GalettesServies,
+      partsEgales: sontPartsEgales(j03Decoupe.taillesParts),
       modeCalme,
     });
   }
@@ -182,13 +212,12 @@ function launchGame(gameId: GameId): void {
   feedbackKind = '';
   showHelp = false;
   if (phaserGame) {
-    if (gameId === 'J02') {
-      phaserGame.scene.stop('J01UnCoffreDixSacsScene');
-      phaserGame.scene.start('J02AtelierComplementsScene');
-    } else {
-      phaserGame.scene.stop('J02AtelierComplementsScene');
-      phaserGame.scene.start('J01UnCoffreDixSacsScene');
-    }
+    phaserGame.scene.stop('J01UnCoffreDixSacsScene');
+    phaserGame.scene.stop('J02AtelierComplementsScene');
+    phaserGame.scene.stop('J03TableDesPartagesScene');
+    if (gameId === 'J01') phaserGame.scene.start('J01UnCoffreDixSacsScene');
+    else if (gameId === 'J02') phaserGame.scene.start('J02AtelierComplementsScene');
+    else phaserGame.scene.start('J03TableDesPartagesScene');
   }
   render();
   setTimeout(syncScene, 50);
@@ -200,6 +229,15 @@ function goHome(): void {
   feedbackKind = '';
   showHelp = false;
   render();
+}
+
+function resetJ03Step(): void {
+  const s = currentJ03Step();
+  j03Decoupe = {
+    uniteRef: s.decoupeInitiale.uniteRef,
+    taillesParts: [...s.decoupeInitiale.taillesParts],
+    partsSelectionnees: [...s.decoupeInitiale.partsSelectionnees],
+  };
 }
 
 function selectClass(cls: ClasseInfo): void {
@@ -214,6 +252,9 @@ function selectClass(cls: ClasseInfo): void {
   j02Strategie = '';
   j02Reponse = '';
   j02AutomateActif = false;
+
+  j03Idx = 0;
+  resetJ03Step();
 
   feedback = '';
   feedbackKind = '';
@@ -316,13 +357,39 @@ function validateJ02(): void {
   syncScene();
 }
 
+function validateJ03(): void {
+  const step = currentJ03Step();
+  const evalRes = evaluerTablePartagesCe1(j03Decoupe, step.cible, step.uniteRefAttendue);
+  if (evalRes.exact) {
+    j03GalettesServies += 1;
+    feedback = evalRes.message;
+    feedbackKind = 'ok';
+    j03SceneRef?.playSuccessFeedback();
+    if (j03Idx < j03Steps.length - 1) {
+      setTimeout(() => {
+        j03Idx += 1;
+        resetJ03Step();
+        feedback = '';
+        feedbackKind = '';
+        render();
+        syncScene();
+      }, 1200);
+    }
+  } else {
+    feedback = evalRes.message;
+    feedbackKind = 'err';
+  }
+  render();
+  syncScene();
+}
+
 document.getElementById('btn-help-top')?.addEventListener('click', () => {
   showHelp = !showHelp;
   render();
 });
 
 function renderHome(): void {
-  const totalEtoiles = j01Idx + j02AutomatesRepares;
+  const totalEtoiles = j01Idx + j02AutomatesRepares + j03GalettesServies;
   const pct = Math.min(100, Math.round((totalEtoiles / 150) * 100));
 
   const visibleGames =
@@ -419,6 +486,7 @@ function renderHome(): void {
       <div class="home-bottom-group">
         <button class="parchment-btn" id="home-btn-libre">🗺 Mode Libre (J01)</button>
         <button class="parchment-btn" id="home-btn-defis">✨ Défi Calculs (J02)</button>
+        <button class="parchment-btn" id="home-btn-j03">🥧 Pâtisserie (J03)</button>
       </div>
       <div class="home-bottom-group">
         <button class="parchment-btn" id="home-btn-son">🔊 Son : ${sonActive ? 'Activé' : 'Désactivé'}</button>
@@ -451,6 +519,7 @@ function renderHome(): void {
   });
   document.getElementById('home-btn-libre')?.addEventListener('click', () => launchGame('J01'));
   document.getElementById('home-btn-defis')?.addEventListener('click', () => launchGame('J02'));
+  document.getElementById('home-btn-j03')?.addEventListener('click', () => launchGame('J03'));
   document.getElementById('home-btn-son')?.addEventListener('click', () => {
     sonActive = !sonActive;
     render();
@@ -475,8 +544,8 @@ function render(): void {
   homeShell.classList.add('is-hidden');
   gameShell.classList.remove('is-hidden');
 
-  const stepsLen = jeuActif === 'J01' ? j01Steps.length : j02Steps.length;
-  const activeIdx = jeuActif === 'J01' ? j01Idx : j02Idx;
+  const stepsLen = jeuActif === 'J01' ? j01Steps.length : jeuActif === 'J02' ? j02Steps.length : j03Steps.length;
+  const activeIdx = jeuActif === 'J01' ? j01Idx : jeuActif === 'J02' ? j02Idx : j03Idx;
   const progressPct = Math.round(((activeIdx + 1) / stepsLen) * 100);
   const stars = '★'.repeat(activeIdx + 1) + '☆'.repeat(stepsLen - activeIdx - 1);
 
@@ -600,7 +669,7 @@ function render(): void {
       render();
       syncScene();
     });
-  } else {
+  } else if (jeuActif === 'J02') {
     const step = currentJ02Step();
     hudBottom.innerHTML = `
       <section class="luma-dialogue" aria-live="polite">
@@ -671,6 +740,90 @@ function render(): void {
       render();
       syncScene();
     });
+  } else {
+    const step = currentJ03Step();
+    const egales = sontPartsEgales(j03Decoupe.taillesParts);
+    hudBottom.innerHTML = `
+      <section class="luma-dialogue" aria-live="polite">
+        <div class="speech-bubble">
+          <h2>J03 · ${classeActive.code} · ${step.titre}</h2>
+          <p>${step.consigne}</p>
+          <p><strong>Galette actuelle :</strong> <span class="luma-tabular">${j03Decoupe.taillesParts.length}</span> part(s) (${egales ? 'parts égales' : '⚠️ parts inégales'}) · <strong>Sélectionnées :</strong> <span class="luma-tabular">${j03Decoupe.partsSelectionnees.length}</span> · <strong>Servies :</strong> <span class="luma-tabular">${j03GalettesServies}</span></p>
+        </div>
+      </section>
+
+      <main class="control-board">
+        ${feedback ? `<div class="feedback-banner ${feedbackKind}" role="status">${feedback}</div>` : ''}
+        ${showHelp ? `<div class="help-drawer">💡 <strong>Aide illustrée :</strong> ${step.aideIllustree}</div>` : ''}
+        ${modeAccompagne ? `<div class="help-drawer">👥 <strong>Version accompagnée (adulte) :</strong> Plie une vraie bande de papier en 4 parts égales et compare avec 4 morceaux inégaux.</div>` : ''}
+
+        <div class="board-row">
+          <button class="wood-btn" id="j03-cut-2">🔪 Découper en 2 parts égales</button>
+          <button class="wood-btn gold-action" id="j03-cut-4">🔪 Découper en 4 parts égales</button>
+          <button class="wood-btn" id="j03-add-part">🥧 +1 part sur le plateau</button>
+          <button class="wood-btn" id="j03-sub-part" ${j03Decoupe.partsSelectionnees.length === 0 ? 'disabled' : ''}>-1 part</button>
+        </div>
+
+        <div class="board-row">
+          <button class="validate-btn" id="btn-j03-validate">✓ SERVIR LA GALETTE</button>
+          <button class="wood-btn" id="btn-help">💡 Aide illustrée</button>
+          <button class="wood-btn" id="btn-tts">📖 Lire l'aide</button>
+          <button class="wood-btn" id="btn-skip">⏭ Passer cette étape</button>
+          <button class="wood-btn" id="btn-pause">⏸ Pause</button>
+        </div>
+
+        <footer class="board-footer">
+          <span>J03 · La Pâtisserie des Fractions · Niveau <strong>${classeActive.code}</strong></span>
+          <div class="footer-pills">
+            <button class="mini-pill" id="btn-calme">😌 Mode calme : ${modeCalme ? 'activé' : 'désactivé'}</button>
+            <button class="mini-pill" id="btn-accompagnee">👥 Version accompagnée</button>
+            <button class="mini-pill" id="btn-reset">🗺 Retour à la carte</button>
+          </div>
+        </footer>
+      </main>
+    `;
+
+    document.getElementById('j03-cut-2')?.addEventListener('click', () => {
+      j03Decoupe = { uniteRef: 100, taillesParts: [50, 50], partsSelectionnees: [] };
+      feedback = '';
+      feedbackKind = '';
+      render();
+      syncScene();
+    });
+    document.getElementById('j03-cut-4')?.addEventListener('click', () => {
+      j03Decoupe = { uniteRef: 100, taillesParts: [25, 25, 25, 25], partsSelectionnees: [] };
+      feedback = '';
+      feedbackKind = '';
+      render();
+      syncScene();
+    });
+    document.getElementById('j03-add-part')?.addEventListener('click', () => {
+      const nextIdx = j03Decoupe.partsSelectionnees.length;
+      if (nextIdx < j03Decoupe.taillesParts.length) {
+        j03Decoupe = { ...j03Decoupe, partsSelectionnees: [...j03Decoupe.partsSelectionnees, nextIdx] };
+      }
+      feedback = '';
+      feedbackKind = '';
+      render();
+      syncScene();
+    });
+    document.getElementById('j03-sub-part')?.addEventListener('click', () => {
+      j03Decoupe = { ...j03Decoupe, partsSelectionnees: j03Decoupe.partsSelectionnees.slice(0, -1) };
+      feedback = '';
+      feedbackKind = '';
+      render();
+      syncScene();
+    });
+    document.getElementById('btn-j03-validate')?.addEventListener('click', validateJ03);
+    document.getElementById('btn-tts')?.addEventListener('click', () => speak(step.aideAudio));
+    document.getElementById('btn-skip')?.addEventListener('click', () => {
+      j03Idx = (j03Idx + 1) % j03Steps.length;
+      resetJ03Step();
+      feedback = '';
+      feedbackKind = '';
+      render();
+      syncScene();
+    });
   }
 
   document.getElementById('btn-home-top')?.addEventListener('click', goHome);
@@ -708,6 +861,7 @@ render();
 
 const j01Scene = new J01UnCoffreDixSacsScene();
 const j02Scene = new J02AtelierComplementsScene();
+const j03Scene = new J03TableDesPartagesScene();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'phaser-root',
@@ -721,12 +875,13 @@ const game = new Phaser.Game({
   audio: {
     noAudio: true,
   },
-  scene: [j01Scene, j02Scene],
+  scene: [j01Scene, j02Scene, j03Scene],
 });
 
 phaserGame = game;
 game.events.once('ready', () => {
   j01SceneRef = j01Scene;
   j02SceneRef = j02Scene;
+  j03SceneRef = j03Scene;
   syncScene();
 });

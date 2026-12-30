@@ -18,7 +18,7 @@ export const CatalogGameSchema = z.object({
   icon: z.string().min(1),
   domain: CatalogDomainSchema,
   cluster: CatalogClusterSchema,
-  playable: z.enum(['J01', 'J02']).optional(),
+  playable: z.enum(['J01', 'J02', 'J03']).optional(),
 });
 export type CatalogGame = z.infer<typeof CatalogGameSchema>;
 
@@ -28,7 +28,7 @@ export const LUMA_CATALOG_22: readonly CatalogGame[] = z
   .parse([
     { id: 'J01', title: 'L’Archipel des Nombres', icon: '🏝️', domain: 'nombres', cluster: 'sud_ouest', playable: 'J01' },
     { id: 'J02', title: 'Le Royaume des Calculs', icon: '⚙️', domain: 'nombres', cluster: 'sud_ouest', playable: 'J02' },
-    { id: 'J03', title: 'La Pâtisserie des Fractions', icon: '🥧', domain: 'nombres', cluster: 'sud_ouest' },
+    { id: 'J03', title: 'La Pâtisserie des Fractions', icon: '🥧', domain: 'nombres', cluster: 'sud_ouest', playable: 'J03' },
     { id: 'J04', title: 'Les Architectes du Cristal', icon: '💎', domain: 'nombres', cluster: 'sud_ouest' },
     { id: 'J05', title: 'Le Comptoir des Mesures', icon: '⚖️', domain: 'nombres', cluster: 'sud_ouest' },
     { id: 'J06', title: 'Les Détectives de Minuit', icon: '🔍', domain: 'mots', cluster: 'nord_ouest' },
