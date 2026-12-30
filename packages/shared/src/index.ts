@@ -142,3 +142,14 @@ export {
   J01_PASSERELLES,
   executerPasserelle,
 } from './games/j01/passerelles.js';
+export {
+  type ProcedureJ02,
+  type ErreurJ02,
+  type J02StepKind,
+  type J02StepSpec,
+  type J02Reponse,
+  type J02Evaluation,
+  buildJ02Ce1Mission,
+  verifierDivisionEuclidienne,
+  evaluerStrategieJ02,
+} from './games/j02/atelierDesComplements.js';

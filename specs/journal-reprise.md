@@ -47,15 +47,20 @@
 - `install.bat`, `start.bat`, `install.sh`, `start.sh`, `deploy/luma.service.example`, `CHANGELOG.md`, `specs/rapport-couverture-et-plateformes.md`, `scripts/pack-release.mjs`.
 
 ## Lot 15 — J02 • Le Royaume des Calculs — Jalon 0.1 : Cadrer les cinq classes (2026-12-30)
+- Commits `fba4473bff4deeb83781fe74a51dde188999717a` et `109cbe80e1f6d0a12fef02662517feb66f3c3d04` : `specs/j02-royaume-des-calculs.md`, `specs/couverture.csv`, `specs/passerelles.csv`.
+
+## Lot 16 — J02 • Le Royaume des Calculs — Jalon 0.2 : Prototype CE1 « L’atelier des compléments » (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `specs/j02-royaume-des-calculs.md` : spécification complète des trois ateliers (« L’atelier des compléments », « La forge des opérations », « Le moteur à vérifier »), carte des objectifs et prérequis CP–CM2 + passerelle 6e, règle prioritaire (`38 + 20 + 5` / `40 + 23`, retenues, `0 <= r < d`, `d != 0`, distinction exactitude / procédure observée), preuves hors écran (calcul posé sur papier) et scénarios de recette Vitest/Playwright avant le code.
-- `specs/couverture.csv` : ajout des 5 entrées S01 (`MA-CP-CAL-01`, `MA-CE1-CAL-01`, `MA-CE2-CAL-01`, `MA-CM1-CAL-01`, `MA-CM2-CAL-01`) rattachées à `J02-royaume-des-calculs`.
-- `specs/passerelles.csv` : ajout de `PAS-CM2-6E-MA-CAL` (passerelle 6e calcul avec décimaux dans un problème inédit, bilan isolé, retour libre).
+- `packages/shared/src/games/j02/atelierDesComplements.ts` : moteur pur CE1 reproductible par graine (5 étapes : démonstration, `38 + 25` avec stratégies équivalentes `38 + 20 + 5` / `40 + 23`, retrait `- 17`, 4 rangées de 5 + partage de jetons, transfert), distinction `exact` / `procedureObservee`, détection retenue oubliée / soustraction inversée / `reste >= diviseur` / division par zéro exclue.
+- `packages/shared/src/index.ts` : export des types et fonctions J02.
+- `packages/shared/test/j02.atelierDesComplements.test.ts` : tests Vitest couvrant toutes les règles prioritaires.
+- `packages/client/src/scenes/J02AtelierComplementsScene.ts` : scène Phaser 4 (`4.3.0`) affichant l’automate, ses engrenages durables et les transformations intermédiaires.
+- `e2e/j02-atelier-complements.spec.ts` : scénario Playwright CE1 couvrant démonstration, stratégies équivalentes, erreur plausible, mode calme, version accompagnée, passage et retour carte.
 
 ### 2. Limites observées
-- `node scripts/verifier-couverture.mjs` non exécuté localement dans cet environnement distant ; à exécuter sur l’hôte Windows ou Debian 13 après `git pull`.
-- Annexes PDF complètes du BO n° 41 (31/10/2024) et du BO n° 16 (17/04/2025) non dépouillées page par page : repères fins P1–P5 laissés en `a_verifier_annexe`.
+- Le branchement interactif de la vue J02 dans `packages/client/src/main.ts` est à finaliser au commit suivant pour garder un diff minimal et auditable.
+- Aucune exécution locale de `npm run build`, `npm test` ou `npm run test:e2e` dans cet environnement distant ; validation réelle requise sur Windows et Debian 13.
 
 ### 3. Prochain jalon
-- **J02 — Jalon 0.2** : Prototype CE1 (« L’atelier des compléments » : `38 + 25` avec stratégies équivalentes `38 + 20 + 5` et `40 + 23`, affichage des transformations intermédiaires dans Phaser 4 `4.3.0`, DOM accessible, tests Vitest + Playwright).
+- Brancher le sélecteur J01 / J02 dans `packages/client/src/main.ts`, exécuter `npm test` et `npm run test:e2e`, puis engager **J02 — Jalon 0.3 : Parcours CE1 complet** (les 3 ateliers + fiche imprimable de calcul posé sur papier).
