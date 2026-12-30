@@ -90,3 +90,18 @@ export {
   genererItemCpPisteGraduee,
   verifierDecompositionCp,
 } from './games/j01/cpParcours.js';
+export {
+  type Ce2Period,
+  type CargoCe2,
+  type Ce2EcritureItem,
+  type Ce2RiviereItem,
+  maxForCe2Period,
+  cargoCe2Value,
+  toCanonicalCe2,
+  isCanonicalCe2,
+  regrouperCoffresEnCaisse,
+  evaluerCargaisonCe2,
+  formatFrSpace,
+  genererItemCe2PhareEcritures,
+  genererItemCe2RiviereGraduee,
+} from './games/j01/ce2Parcours.js';

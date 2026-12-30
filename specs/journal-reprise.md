@@ -23,17 +23,18 @@
 - Commit `1220f2fc5a15a7e855820dd9b2b4d2ee251ff0fa` : `specs/audit-j01-plateforme.md`.
 
 ## Lot 7 — J01 • L’Archipel des Nombres — Jalon 0.4 : Parcours CP complet (2026-12-30)
+- Commit `d0adaefbb8557252fb8b2e2f59a5eef1760ee847` : `cpParcours.ts`, 1 000 tirages Vitest, fiche imprimable CP, Playwright.
+
+## Lot 8 — J01 • L’Archipel des Nombres — Jalon 0.5 : Parcours CE2 complet (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j01/cpParcours.ts` : parcours CP complet (P1 ≤ 30, P2 ≤ 59, P3–P5 ≤ 100), entrée orale sans lecture autonome exigée, mission 5 étapes autour de `47` et `100`, générateurs reproductibles pour « Le phare des écritures » (dont zone `60–99`) et « La rivière graduée » (piste jusqu'à 100).
-- `packages/shared/src/index.ts` : réexport de `cpParcours.js`.
-- `packages/shared/test/j01.cpParcours.test.ts` : tests Vitest couvrant 1 000 tirages reproductibles, cas limites `0`, `47`, `100` et cas ambigu `3d 17u`.
-- `docs/fiches/j01-cp-fiche-imprimable.md` : fiche imprimable CP avec critères observables hors écran.
-- `e2e/j01-cp-parcours.spec.ts` : test Playwright vérifiant l'interface accessible CP/CE1.
+- `packages/shared/src/games/j01/ce2Parcours.ts` : extension de la cargaison au millier (`CargoCe2`), échange `10 coffres → 1 caisse`, règle prioritaire libre vs canonique sur `4 050`, générateurs reproductibles pour « Le phare des écritures » (zéros intercalés, espace des milliers, nombre de centaines) et « La rivière graduée » jusqu'à `10 000` (`P1`, `P2_P3`, `P4_P5`).
+- `packages/shared/src/index.ts` : réexport de `ce2Parcours.js`.
+- `packages/shared/test/j01.ce2Parcours.test.ts` : tests Vitest couvrant 1 000 tirages reproductibles par générateur, cas limites (`0`, `100`, `1 000`, `4 050`, `10 000`) et cas ambigu `40 coffres + 5 sacs`.
+- `docs/fiches/j01-ce2-fiche-imprimable.md` : fiche imprimable CE2 avec critères observables hors écran.
 
 ### 2. Limites observées
-- Tests TypeScript, Vitest (1 000 tirages CP) et Playwright non encore exécutés dans cet environnement distant ; exécution requise sur l'hôte Windows ou Debian 13.
-- Sélecteur de classe CP/CE1 dans `mountJ01Dom.ts` à finaliser lors de l'intégration UI multi-classes.
+- Tests TypeScript, Vitest (1 000 tirages CE2) et Playwright non encore exécutés dans cet environnement distant ; exécution requise sur l'hôte Windows ou Debian 13.
 
 ### 3. Prochain jalon
-- **Jalon 0.5** : développer le parcours **CE2** (franchir `1 000`, `4 050`, droite graduée jusqu'à `10 000`).
+- **Jalon 0.6** : développer les parcours **CM1** (jusqu'à `999 999`, `405 070`), **CM2** (jusqu'à `999 999 999`, populations de ports) et la **passerelle 6e** (milliard).
