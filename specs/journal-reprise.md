@@ -13,7 +13,7 @@
 - Commit `508bd9b535d8563a6317ac87390cf4f588126064` : `specs/j01-archipel-des-nombres.md`, `specs/couverture.csv`, `specs/passerelles.csv`.
 
 ## Lot 4 — J01 • L’Archipel des Nombres — Jalon 0.2 : Prototype CE1 « Un coffre, dix sacs » (2026-12-30)
-- Commit `126ac80e7b6cb484cb664e3571766f56510fadaa` : moteur pur, scène Phaser 4, DOM accessible, licences, Vitest et Playwright.
+- Commit `126ac80e7b6cb484cb665e527f77268bf8dd2e5ed1` : moteur pur, scène Phaser 4, DOM accessible, licences, Vitest et Playwright.
 
 ## Lot 5 — J01 • L’Archipel des Nombres — Jalon 0.3 : Parcours CE1 complet (2026-12-30)
 - Commit `e300fb6d0f908b642dcb3a3e1ca57aabefda2785` : `ce1Parcours.ts`, 1 000 tirages Vitest, fiche imprimable, Playwright CE1.
@@ -44,16 +44,18 @@
 - Commit `5bcc5d9ca540f64ccfe8de77ed6e9bc78415add5` : `docs/fiches/j01-fiche-parent.md`, `scripts/pack-release.mjs`, `README.md`.
 
 ## Lot 14 — Packaging ZIP, scripts OS (Windows/Debian 13) et rapport S01 / plateformes (2026-12-30)
+- `install.bat`, `start.bat`, `install.sh`, `start.sh`, `deploy/luma.service.example`, `CHANGELOG.md`, `specs/rapport-couverture-et-plateformes.md`, `scripts/pack-release.mjs`.
+
+## Lot 15 — J02 • Le Royaume des Calculs — Jalon 0.1 : Cadrer les cinq classes (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `install.bat`, `start.bat` (Windows : séparation explicite installation connectée / démarrage hors Internet).
-- `install.sh`, `start.sh`, `deploy/luma.service.example` (Debian 13 + exemple `systemd`).
-- `CHANGELOG.md` (journal des versions).
-- `specs/rapport-couverture-et-plateformes.md` (rapprochement S01 sans pourcentage global inventé + rapport honnête des plateformes non encore testées).
-- `scripts/pack-release.mjs` (génération du ZIP `dist-release/luma-j01-v1.0.0.zip`).
+- `specs/j02-royaume-des-calculs.md` : spécification complète des trois ateliers (« L’atelier des compléments », « La forge des opérations », « Le moteur à vérifier »), carte des objectifs et prérequis CP–CM2 + passerelle 6e, règle prioritaire (`38 + 20 + 5` / `40 + 23`, retenues, `0 <= r < d`, `d != 0`, distinction exactitude / procédure observée), preuves hors écran (calcul posé sur papier) et scénarios de recette Vitest/Playwright avant le code.
+- `specs/couverture.csv` : ajout des 5 entrées S01 (`MA-CP-CAL-01`, `MA-CE1-CAL-01`, `MA-CE2-CAL-01`, `MA-CM1-CAL-01`, `MA-CM2-CAL-01`) rattachées à `J02-royaume-des-calculs`.
+- `specs/passerelles.csv` : ajout de `PAS-CM2-6E-MA-CAL` (passerelle 6e calcul avec décimaux dans un problème inédit, bilan isolé, retour libre).
 
 ### 2. Limites observées
-- Aucun test ni génération de ZIP exécuté dans cet environnement distant ; validation réelle requise sur Windows et Debian 13.
+- `node scripts/verifier-couverture.mjs` non exécuté localement dans cet environnement distant ; à exécuter sur l’hôte Windows ou Debian 13 après `git pull`.
+- Annexes PDF complètes du BO n° 41 (31/10/2024) et du BO n° 16 (17/04/2025) non dépouillées page par page : repères fins P1–P5 laissés en `a_verifier_annexe`.
 
 ### 3. Prochain jalon
-- Exécuter `install.bat` / `install.sh`, `npm test`, `npm run test:e2e` et `node scripts/pack-release.mjs` sur hôte Windows et Debian 13, puis engager **J02**.
+- **J02 — Jalon 0.2** : Prototype CE1 (« L’atelier des compléments » : `38 + 25` avec stratégies équivalentes `38 + 20 + 5` et `40 + 23`, affichage des transformations intermédiaires dans Phaser 4 `4.3.0`, DOM accessible, tests Vitest + Playwright).
