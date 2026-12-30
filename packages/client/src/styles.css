@@ -18,32 +18,42 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
+  width: 100%;
   min-height: 100vh;
+}
+
+body {
   font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
   color: var(--ink);
   line-height: 1.4;
   background: linear-gradient(
     180deg,
-    #52b8f5 0%,
-    #8fd8ff 30%,
-    #2e8fd1 30.5%,
-    #1f74b8 72%,
-    #f6dcab 72.5%,
+    #4fb6f5 0%,
+    #95dcff 28%,
+    #2587cc 28.5%,
+    #1a6cb0 74%,
+    #f6dcab 74.5%,
     #e6be78 100%
   );
   background-attachment: fixed;
 }
 
 body.mode-calme {
-  background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 70%, #f5ebd6 100%);
+  background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 72%, #f5ebd6 100%);
 }
 
 #app {
-  max-width: 1120px;
+  width: 100%;
+  min-height: 100vh;
   margin: 0 auto;
-  padding: 10px 14px 18px;
+  padding: 10px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 /* ===== BARRE SUPERIEURE ===== */
@@ -51,40 +61,75 @@ body.mode-calme {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
 }
 
 .brand-box {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+}
+
+.luma-avatar {
+  flex: 0 0 auto;
+  filter: drop-shadow(0 4px 6px rgba(15, 55, 95, 0.3));
 }
 
 .brand-logo {
   display: flex;
   flex-direction: column;
-  line-height: 1.02;
+  line-height: 0.98;
+  font-family: "Arial Rounded MT Bold", "Trebuchet MS", "Segoe UI", sans-serif;
   font-weight: 900;
-  text-shadow: 0 2px 0 #ffffff, 0 3px 6px rgba(15, 55, 95, 0.25);
+  user-select: none;
 }
 
 .brand-logo .line1 {
-  font-size: 0.95rem;
-  color: #164e78;
-  letter-spacing: 0.03em;
+  font-size: 1.05rem;
+  color: #ffffff;
+  letter-spacing: 0.06em;
+  text-shadow:
+    -2px -2px 0 #134069,
+     2px -2px 0 #134069,
+    -2px  2px 0 #134069,
+     2px  2px 0 #134069,
+     0px  4px 6px rgba(15, 55, 95, 0.35);
 }
 
 .brand-logo .line2 {
-  font-size: 1.35rem;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 1.65rem;
   letter-spacing: 0.04em;
 }
 
-.brand-logo .l-l { color: #f43f5e; }
-.brand-logo .l-u { color: #fb923c; }
-.brand-logo .l-m { color: #facc15; }
-.brand-logo .l-a { color: #22c55e; }
+.brand-logo .de-word {
+  font-size: 1.05rem;
+  color: #ffffff;
+  margin-right: 3px;
+  text-shadow:
+    -2px -2px 0 #134069,
+     2px -2px 0 #134069,
+    -2px  2px 0 #134069,
+     2px  2px 0 #134069;
+}
+
+.brand-logo .l-letter {
+  display: inline-block;
+  text-shadow:
+    -2.5px -2.5px 0 #134069,
+     2.5px -2.5px 0 #134069,
+    -2.5px  2.5px 0 #134069,
+     2.5px  2.5px 0 #134069,
+     0px    5px   0 #0c2b47;
+}
+
+.brand-logo .l-l { color: #ff5c8a; transform: rotate(-3deg); }
+.brand-logo .l-u { color: #ff9f43; transform: rotate(2deg); }
+.brand-logo .l-m { color: #ffd93d; transform: rotate(-2deg); }
+.brand-logo .l-a { color: #4ade80; transform: rotate(3deg); }
 
 /* Ruban bois des classes CP..CM2 */
 .class-ribbon {
@@ -155,11 +200,11 @@ body.mode-calme {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 175px;
+  min-width: 185px;
 }
 
 .mission-pill .m-title {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 900;
   color: var(--ink);
 }
@@ -172,7 +217,7 @@ body.mode-calme {
 }
 
 .mission-track {
-  width: 66px;
+  width: 72px;
   height: 9px;
   border-radius: 999px;
   background: #e5d5b5;
@@ -186,7 +231,7 @@ body.mode-calme {
 }
 
 .mission-stars {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   letter-spacing: 1px;
   color: #f59e0b;
 }
@@ -204,20 +249,32 @@ body.mode-calme {
   box-shadow: 0 3px 0 rgba(59, 36, 18, 0.25);
 }
 
-/* ===== SCENE PHASER ===== */
+/* ===== SCENE PHASER PLEINE LARGEUR ===== */
 .scene-stage {
   position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 18px;
   overflow: hidden;
   border: 3px solid rgba(107, 62, 27, 0.45);
   box-shadow: 0 10px 26px rgba(15, 55, 95, 0.28);
-  background: #7dd3fc;
+  background: #5bc0f8;
+}
+
+#phaser-root {
+  width: 100%;
+  height: 100%;
 }
 
 #phaser-root canvas {
   display: block;
   width: 100% !important;
   height: auto !important;
+  max-height: 48vh;
+  object-fit: cover;
 }
 
 .floating-help-btn {
@@ -241,15 +298,10 @@ body.mode-calme {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: -18px auto 8px;
+  margin: -14px auto 2px;
   position: relative;
   z-index: 5;
-  max-width: 720px;
-}
-
-.luma-mascot-wrap {
-  flex: 0 0 auto;
-  filter: drop-shadow(0 4px 6px rgba(15, 55, 95, 0.28));
+  width: min(820px, 96%);
 }
 
 .speech-bubble {
@@ -275,22 +327,23 @@ body.mode-calme {
 
 .speech-bubble h2 {
   margin: 0 0 2px;
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   color: #1e3a5f;
 }
 
 .speech-bubble p {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--ink);
 }
 
-/* ===== PANNEAU DE COMMANDES BAS (PARCHEMIN + BOIS) ===== */
+/* ===== PANNEAU DE COMMANDES BAS PLEINE LARGEUR ===== */
 .control-board {
+  width: 100%;
   background: linear-gradient(180deg, #fffaf0 0%, #f7e8cc 100%);
   border: 4px solid var(--wood-mid);
   border-radius: 20px;
-  padding: 12px 14px 10px;
+  padding: 12px 16px 10px;
   box-shadow: 0 8px 22px rgba(59, 36, 18, 0.25), inset 0 2px 0 #ffffff;
 }
 
@@ -317,13 +370,13 @@ button.wood-btn {
   align-items: center;
   gap: 6px;
   min-height: 40px;
-  padding: 6px 12px;
+  padding: 6px 13px;
   border-radius: 11px;
   border: 2px solid #a8763e;
   background: linear-gradient(180deg, #fffdf7 0%, #f2dfba 100%);
   color: var(--ink);
   font-family: inherit;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 2px 0 rgba(107, 62, 27, 0.3), inset 0 1px 0 #ffffff;
@@ -351,13 +404,13 @@ button.validate-btn {
   align-items: center;
   gap: 8px;
   min-height: 46px;
-  padding: 8px 22px;
+  padding: 8px 24px;
   border-radius: 13px;
   border: 2.5px solid #15803d;
   background: linear-gradient(180deg, var(--green-top) 0%, var(--green-bot) 100%);
   color: #ffffff;
   font-family: inherit;
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   font-weight: 900;
   letter-spacing: 0.02em;
   cursor: pointer;
@@ -377,7 +430,7 @@ button.validate-btn:hover {
   gap: 8px;
   padding-top: 8px;
   border-top: 1.5px solid rgba(154, 91, 37, 0.28);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--ink-soft);
 }
 
@@ -394,7 +447,7 @@ button.mini-pill {
   border: 1.5px solid #b58852;
   background: #fffaf0;
   color: var(--ink);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
 }

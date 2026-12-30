@@ -29,16 +29,35 @@ const CLASSES: ClasseInfo[] = [
 ];
 
 const LUMA_SVG = `
-<svg width="62" height="62" viewBox="0 0 64 64" aria-hidden="true">
-  <ellipse cx="32" cy="14" rx="16" ry="7" fill="#ffffff" stroke="#1e3a5f" stroke-width="2.5"/>
-  <rect x="20" y="13" width="24" height="6" rx="3" fill="#1e3a5f"/>
-  <circle cx="32" cy="12" r="3" fill="#facc15"/>
-  <polygon points="32,16 38,28 52,30 42,40 44,54 32,47 20,54 22,40 12,30 26,28"
-           fill="#fde047" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="26" cy="34" r="2.6" fill="#1e293b"/>
-  <circle cx="38" cy="34" r="2.6" fill="#1e293b"/>
-  <path d="M28 41 Q32 45 36 41" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M22 47 Q32 53 42 47" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+<svg class="luma-avatar" width="66" height="66" viewBox="0 0 80 80" aria-hidden="true">
+  <defs>
+    <radialGradient id="lumaGold" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fff7ae"/>
+      <stop offset="55%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </radialGradient>
+  </defs>
+  <!-- Étoiles scintillantes autour -->
+  <path d="M10 22 L12 17 L14 22 L19 24 L14 26 L12 31 L10 26 L5 24 Z" fill="#fef08a"/>
+  <circle cx="69" cy="24" r="2.6" fill="#fef08a"/>
+  <!-- Corps étoile arrondi kawaii -->
+  <path d="M40 16 C44 16 46 27 50 29 C54 31 65 29 67 33 C69 37 60 44 59 48 C58 52 63 63 59 66 C55 69 46 61 40 61 C34 61 25 69 21 66 C17 63 22 52 21 48 C20 44 11 37 13 33 C15 29 26 31 30 29 C34 27 36 16 40 16 Z"
+        fill="url(#lumaGold)" stroke="#b45309" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Casquette de marin -->
+  <ellipse cx="40" cy="18" rx="18" ry="8.5" fill="#ffffff" stroke="#1e3a5f" stroke-width="2.5"/>
+  <path d="M24 19 Q40 25 56 19 L54 24 Q40 29 26 24 Z" fill="#1e3a5f"/>
+  <circle cx="40" cy="16" r="3.4" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+  <!-- Yeux brillants + joues roses + sourire -->
+  <ellipse cx="32" cy="40" rx="3.4" ry="4.2" fill="#1e293b"/>
+  <circle cx="31" cy="38.5" r="1.3" fill="#ffffff"/>
+  <ellipse cx="48" cy="40" rx="3.4" ry="4.2" fill="#1e293b"/>
+  <circle cx="47" cy="38.5" r="1.3" fill="#ffffff"/>
+  <ellipse cx="26" cy="45" rx="3.6" ry="2" fill="#fb7185" opacity="0.65"/>
+  <ellipse cx="54" cy="45" rx="3.6" ry="2" fill="#fb7185" opacity="0.65"/>
+  <path d="M35 46 Q40 51 45 46" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Col marin blanc + foulard rouge -->
+  <path d="M28 56 Q40 62 52 56 L49 63 Q40 67 31 63 Z" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
+  <path d="M34 57 Q40 63 46 57 L43 65 L40 61 L37 65 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.4"/>
 </svg>`;
 
 function getStepsForClass(cls: ClasseInfo): J01StepSpec[] {
@@ -154,9 +173,12 @@ function render(): void {
     <header class="topbar">
       <div class="brand-box">
         ${LUMA_SVG}
-        <div class="brand-logo">
+        <div class="brand-logo" aria-label="Les Mondes de Luma">
           <span class="line1">LES MONDES</span>
-          <span class="line2">DE <span class="l-l">L</span><span class="l-u">U</span><span class="l-m">M</span><span class="l-a">A</span></span>
+          <span class="line2">
+            <span class="de-word">DE</span>
+            <span class="l-letter l-l">L</span><span class="l-letter l-u">U</span><span class="l-letter l-m">M</span><span class="l-letter l-a">A</span>
+          </span>
         </div>
       </div>
 
@@ -188,7 +210,7 @@ function render(): void {
     </section>
 
     <section class="luma-dialogue" aria-live="polite">
-      <div class="luma-mascot-wrap">${LUMA_SVG}</div>
+      ${LUMA_SVG}
       <div class="speech-bubble">
         <h2>${classeActive.code} · ${ch.titre}</h2>
         <p>${ch.consigne}</p>
@@ -311,6 +333,9 @@ const game = new Phaser.Game({
   height: 330,
   transparent: false,
   backgroundColor: '#5bc0f8',
+  audio: {
+    noAudio: true,
+  },
   scene: [scene],
 });
 
