@@ -53,16 +53,18 @@
 - Commit `9faf4326678d5de9a9478173d9b0756bceedae1b` : `atelierDesComplements.ts`, `J02AtelierComplementsScene.ts`, tests Vitest et Playwright.
 
 ## Lot 17 — J02 • Le Royaume des Calculs — Jalon 0.3 : Parcours CE1 complet (2026-12-30)
+- Commits `24b2864f5d6c226ff86787f20624b0a70fdd9bd7` et `4fd12aeaa35f57f81ef93837c8cd77151a123e6a` : `ce1Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CE1.
+
+## Lot 18 — J02 • Le Royaume des Calculs — Jalon 0.4 : Parcours CP complet (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j02/ce1Parcours.ts` : générateurs reproductibles par graine pour les 3 ateliers CE1 (« L’atelier des compléments », « La forge des opérations », « Le moteur à vérifier ») sur les périodes P1–P5 (bornes ≤ 1 000).
-- `packages/shared/src/index.ts` : exports du parcours CE1 J02.
-- `packages/shared/test/j02.ce1Parcours.test.ts` : 1 000 tirages reproductibles Vitest, cas ambigu (`38 + 20 + 5` vs `40 + 23`), parcours aidé/autonome, contrôle `r < d` et `d != 0`.
-- `docs/fiches/j02-ce1-calcul-pose-papier.md` : fiche imprimable CE1 (atelier calcul posé sur papier, 4 rangées de 5, partage de jetons, critères observables pour l’adulte).
+- `packages/shared/src/games/j02/cpParcours.ts` : mission repère CP (former 10, `8 + 5` par complément à 10, groupes égaux, transfert) et générateurs reproductibles par graine des 3 ateliers sur P1–P5 (bornes ≤ 100).
+- `packages/shared/src/index.ts` : exports du parcours CP J02.
+- `packages/shared/test/j02.cpParcours.test.ts` : 1 000 tirages reproductibles Vitest + mission repère `8 + 5` (`8 + 2 + 3` / `10 + 3`).
+- `docs/fiches/j02-cp-complements-et-groupes.md` : fiche imprimable CP manipulée hors écran + critères observables adulte.
 
 ### 2. Limites observées
-- Aucun test (`npm test`, `npm run build`, `npm run test:e2e`) exécuté dans cet environnement distant ; validation réelle requise sur Windows et Debian 13.
-- Branchement interactif du sélecteur J01/J02 dans `packages/client/src/main.ts` à publier pour activer l’exécution Playwright de bout en bout.
+- Aucun test exécuté dans cet environnement distant ; validation locale requise (`npm test`).
 
 ### 3. Prochain jalon
-- **J02 — Jalon 0.4** : Parcours CP complet (compléments à 10, `8 + 5`, groupes égaux, 1 000 tirages Vitest et fiche imprimable CP).
+- **J02 — Jalon 0.5** : Parcours CE2 complet (tables dans les deux sens, multiplication posée, comparaison calcul mental / posé / estimation, 1 000 tirages Vitest et fiche imprimable CE2).

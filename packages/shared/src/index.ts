@@ -162,3 +162,12 @@ export {
   genererForgeOperationsCe1,
   genererMoteurVerifierCe1,
 } from './games/j02/ce1Parcours.js';
+export {
+  type J02CpPeriod,
+  type J02CpMoteurItem,
+  maxForJ02CpPeriod,
+  buildJ02CpMission,
+  genererAtelierComplementsCp,
+  genererForgeGroupesCp,
+  genererMoteurVerifierCp,
+} from './games/j02/cpParcours.js';
