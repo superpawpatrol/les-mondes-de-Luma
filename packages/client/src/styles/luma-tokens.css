@@ -1,0 +1,97 @@
+:root {
+  /* Couleurs de marque */
+  --luma-ocean: #1e6fb8;
+  --luma-sky: #59c3ec;
+  --luma-parchment: #f3e2be;
+  --luma-wood: #8b5a2b;
+  --luma-gold: #f2b729;
+  --luma-coral: #ee6c5c;
+  --luma-emerald: #27a667;
+  --luma-royal: #7d46b8;
+
+  /* Couleurs sémantiques */
+  --luma-bg-canvas: #ddf1fa;
+  --luma-bg-panel: #faf1dc;
+  --luma-bg-tray: #a9713e;
+  --luma-bg-slot-ghost: #e9d5ae;
+  --luma-text-primary: #2b2118;
+  --luma-text-muted: #6b5642;
+  --luma-text-inverse: #ffffff;
+  --luma-border-wood: #5e3a1a;
+  --luma-cta-primary: var(--luma-emerald);
+  --luma-cta-action: var(--luma-gold);
+  --luma-danger: var(--luma-coral);
+  --luma-locked: #b8b2a6;
+
+  /* Ressources */
+  --luma-res-chest-100: #9c5a25;
+  --luma-res-sack-10: #c89d66;
+  --luma-res-crystal-1: #38bdf8;
+
+  /* Typographie */
+  --luma-font-display: "Fredoka", "Baloo 2", system-ui, sans-serif;
+  --luma-font-ui: "Nunito", "Plus Jakarta Sans", system-ui, sans-serif;
+  --luma-font-numeric: "Nunito", "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --luma-text-xs: 0.75rem;
+  --luma-text-sm: 0.875rem;
+  --luma-text-md: 1rem;
+  --luma-text-lg: 1.25rem;
+  --luma-text-xl: 1.75rem;
+
+  /* Rayons & espacements */
+  --luma-radius-sm: 8px;
+  --luma-radius-md: 14px;
+  --luma-radius-lg: 20px;
+  --luma-radius-pill: 9999px;
+
+  --luma-space-1: 4px;
+  --luma-space-2: 8px;
+  --luma-space-3: 12px;
+  --luma-space-4: 16px;
+  --luma-space-6: 24px;
+
+  /* Ombres & mouvement */
+  --luma-shadow-card: 0 4px 0 var(--luma-border-wood), 0 8px 18px rgba(43, 33, 24, 0.16);
+  --luma-shadow-button: 0 4px 0 #1a6e44;
+  --luma-shadow-button-pressed: 0 1px 0 #1a6e44;
+  --luma-glow-crystal: 0 0 12px rgba(56, 189, 248, 0.65);
+
+  --luma-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --luma-duration-fast: 120ms;
+  --luma-duration-normal: 240ms;
+
+  /* Accessibilité & plateaux */
+  --luma-touch-min: 48px;
+}
+
+.luma-tabular {
+  font-family: var(--luma-font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.luma-slot-tray {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--luma-space-2);
+  padding: var(--luma-space-3);
+  background: var(--luma-bg-tray);
+  border: 3px solid var(--luma-border-wood);
+  border-radius: var(--luma-radius-md);
+  box-shadow: var(--luma-shadow-card);
+}
+
+.luma-slot-tray__cell--ghost {
+  background: var(--luma-bg-slot-ghost);
+  opacity: 0.55;
+  border-radius: var(--luma-radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luma-slot-tray,
+  .luma-slot-tray * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

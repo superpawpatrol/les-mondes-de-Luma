@@ -67,6 +67,7 @@ export const BackupPayloadSchema = z.object({
 });
 export type BackupPayload = z.infer<typeof BackupPayloadSchema>;
 
+export * from './catalog/gamesCatalog.js';
 export * from './pedagogy/engine.js';
 export * from './games/j01/unCoffreDixSacs.js';
 export {

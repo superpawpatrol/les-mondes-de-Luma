@@ -1,0 +1,91 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "meta": {
+    "brand": "Les Mondes de Luma",
+    "version": "1.0.0",
+    "gamesCount": 22,
+    "gradeSelectionInsideGame": true
+  },
+  "color": {
+    "brand": {
+      "ocean": { "$value": "#1E6FB8", "$type": "color" },
+      "sky": { "$value": "#59C3EC", "$type": "color" },
+      "parchment": { "$value": "#F3E2BE", "$type": "color" },
+      "wood": { "$value": "#8B5A2B", "$type": "color" },
+      "gold": { "$value": "#F2B729", "$type": "color" },
+      "coral": { "$value": "#EE6C5C", "$type": "color" },
+      "emerald": { "$value": "#27A667", "$type": "color" },
+      "royal": { "$value": "#7D46B8", "$type": "color" }
+    },
+    "semantic": {
+      "bgCanvas": { "$value": "#DDF1FA", "$type": "color" },
+      "bgPanel": { "$value": "#FAF1DC", "$type": "color" },
+      "bgTray": { "$value": "#A9713E", "$type": "color" },
+      "bgSlotGhost": { "$value": "#E9D5AE", "$type": "color" },
+      "textPrimary": { "$value": "#2B2118", "$type": "color" },
+      "textMuted": { "$value": "#6B5642", "$type": "color" },
+      "textInverse": { "$value": "#FFFFFF", "$type": "color" },
+      "borderWood": { "$value": "#5E3A1A", "$type": "color" },
+      "ctaPrimary": { "$value": "{color.brand.emerald}", "$type": "color" },
+      "ctaAction": { "$value": "{color.brand.gold}", "$type": "color" },
+      "danger": { "$value": "{color.brand.coral}", "$type": "color" },
+      "locked": { "$value": "#B8B2A6", "$type": "color" }
+    },
+    "resources": {
+      "chest100": { "$value": "#9C5A25", "$type": "color" },
+      "sack10": { "$value": "#C89D66", "$type": "color" },
+      "crystal1": { "$value": "#38BDF8", "$type": "color" }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "display": { "$value": "'Fredoka', 'Baloo 2', system-ui, sans-serif", "$type": "fontFamily" },
+      "ui": { "$value": "'Nunito', 'Plus Jakarta Sans', system-ui, sans-serif", "$type": "fontFamily" },
+      "numeric": { "$value": "'Nunito', 'Plus Jakarta Sans', tabular-nums, sans-serif", "$type": "fontFamily" }
+    },
+    "fontSize": {
+      "xs": { "$value": "0.75rem", "$type": "dimension" },
+      "sm": { "$value": "0.875rem", "$type": "dimension" },
+      "md": { "$value": "1rem", "$type": "dimension" },
+      "lg": { "$value": "1.25rem", "$type": "dimension" },
+      "xl": { "$value": "1.75rem", "$type": "dimension" }
+    },
+    "fontWeight": {
+      "regular": { "$value": 500, "$type": "number" },
+      "semibold": { "$value": 700, "$type": "number" },
+      "bold": { "$value": 800, "$type": "number" }
+    }
+  },
+  "radius": {
+    "sm": { "$value": "8px", "$type": "dimension" },
+    "md": { "$value": "14px", "$type": "dimension" },
+    "lg": { "$value": "20px", "$type": "dimension" },
+    "pill": { "$value": "9999px", "$type": "dimension" }
+  },
+  "spacing": {
+    "1": { "$value": "4px", "$type": "dimension" },
+    "2": { "$value": "8px", "$type": "dimension" },
+    "3": { "$value": "12px", "$type": "dimension" },
+    "4": { "$value": "16px", "$type": "dimension" },
+    "6": { "$value": "24px", "$type": "dimension" }
+  },
+  "shadow": {
+    "card": { "$value": "0 4px 0 #5E3A1A, 0 8px 18px rgba(43, 33, 24, 0.16)", "$type": "shadow" },
+    "button": { "$value": "0 4px 0 #1A6E44", "$type": "shadow" },
+    "buttonPressed": { "$value": "0 1px 0 #1A6E44", "$type": "shadow" },
+    "glowCrystal": { "$value": "0 0 12px rgba(56, 189, 248, 0.65)", "$type": "shadow" }
+  },
+  "motion": {
+    "durationFast": { "$value": "120ms", "$type": "duration" },
+    "durationNormal": { "$value": "240ms", "$type": "duration" },
+    "easingBounce": { "$value": "cubic-bezier(0.34, 1.56, 0.64, 1)", "$type": "cubicBezier" }
+  },
+  "layout": {
+    "slotTray": {
+      "columns": { "$value": 5, "$type": "number" },
+      "rows": { "$value": 2, "$type": "number" },
+      "capacity": { "$value": 10, "$type": "number" }
+    },
+    "touchTargetMin": { "$value": "48px", "$type": "dimension" }
+  }
+}

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import {
+  LUMA_CATALOG_22,
   buildCe1Mission,
   buildCpMission,
   buildJ02Ce1Mission,
@@ -14,30 +15,24 @@ import {
   regrouperCristauxEnSac,
   regrouperSacsEnCoffre,
   type Cargo,
+  type CatalogCluster,
+  type CatalogDomain,
   type J01StepSpec,
   type J02StepSpec,
 } from '@luma/shared';
 import { J01UnCoffreDixSacsScene } from './scenes/J01UnCoffreDixSacsScene';
 import { J02AtelierComplementsScene } from './scenes/J02AtelierComplementsScene';
+import './styles/luma-tokens.css';
 import './styles.css';
 
 type ScreenMode = 'accueil' | 'jeu';
 type GameId = 'J01' | 'J02';
-type DomainFilter = 'all' | 'nombres' | 'mots' | 'sciences' | 'arts';
+type DomainFilter = 'all' | CatalogDomain;
 
 interface ClasseInfo {
   code: 'CP' | 'CE1' | 'CE2' | 'CM1' | 'CM2';
   resume: string;
   seed: number;
-}
-
-interface CatalogGame {
-  id: string;
-  title: string;
-  icon: string;
-  domain: Exclude<DomainFilter, 'all'>;
-  cluster: 'nord_ouest' | 'centre' | 'nord_est' | 'sud_ouest' | 'sud_est';
-  playable?: GameId;
 }
 
 const CLASSES: ClasseInfo[] = [
@@ -48,41 +43,7 @@ const CLASSES: ClasseInfo[] = [
   { code: 'CM2', resume: 'Décimaux & estimation', seed: 72 },
 ];
 
-const CATALOG_22: CatalogGame[] = [
-  // Archipel Nord-Ouest : Mots & Langage
-  { id: 'J06', title: 'Les Détectives de Minuit', icon: '🔍', domain: 'mots', cluster: 'nord_ouest' },
-  { id: 'J07', title: 'La Forêt des Syllabes', icon: '🌳', domain: 'mots', cluster: 'nord_ouest' },
-  { id: 'J08', title: 'Le Château des Mots', icon: '🏰', domain: 'mots', cluster: 'nord_ouest' },
-  { id: 'J18', title: 'Le Port des Langues', icon: '⛵', domain: 'mots', cluster: 'nord_ouest' },
-
-  // Île Centrale : Sciences & Découvertes
-  { id: 'J09', title: 'Les Gardiens du Temps', icon: '⏳', domain: 'sciences', cluster: 'centre' },
-  { id: 'J10', title: 'L’Académie des Explorateurs', icon: '🎈', domain: 'sciences', cluster: 'centre' },
-  { id: 'J11', title: 'L’Observatoire des Nuages', icon: '🔭', domain: 'sciences', cluster: 'centre' },
-  { id: 'J12', title: 'La Gazette des Lucioles', icon: '✨', domain: 'sciences', cluster: 'centre' },
-  { id: 'J13', title: 'Le Laboratoire des Saisons', icon: '🌿', domain: 'sciences', cluster: 'centre' },
-
-  // Archipel Nord-Est : Arts & Mouvement
-  { id: 'J19', title: 'Le Musée des Couleurs', icon: '🎨', domain: 'arts', cluster: 'nord_est' },
-  { id: 'J20', title: 'L’Orchestre des Échos', icon: '🎵', domain: 'arts', cluster: 'nord_est' },
-  { id: 'J21', title: 'La Caravane en Mouvement', icon: '🏕️', domain: 'arts', cluster: 'nord_est' },
-  { id: 'J22', title: 'La Fabrique des Automates', icon: '🤖', domain: 'arts', cluster: 'nord_est' },
-
-  // Archipel Sud-Ouest : Nombres & Calculs (J01 & J02 jouables !)
-  { id: 'J01', title: 'L’Archipel des Nombres', icon: '🏝️', domain: 'nombres', cluster: 'sud_ouest', playable: 'J01' },
-  { id: 'J02', title: 'Le Royaume des Calculs', icon: '⚙️', domain: 'nombres', cluster: 'sud_ouest', playable: 'J02' },
-  { id: 'J03', title: 'La Pâtisserie des Fractions', icon: '🥧', domain: 'nombres', cluster: 'sud_ouest' },
-  { id: 'J04', title: 'Les Architectes du Cristal', icon: '💎', domain: 'nombres', cluster: 'sud_ouest' },
-  { id: 'J05', title: 'Le Comptoir des Mesures', icon: '⚖️', domain: 'nombres', cluster: 'sud_ouest' },
-
-  // Archipel Sud-Est : Histoire, Géo & EMC
-  { id: 'J14', title: 'Les Archives du Sablier', icon: '📜', domain: 'sciences', cluster: 'sud_est' },
-  { id: 'J15', title: 'Les Cartographes du Vent', icon: '🧭', domain: 'sciences', cluster: 'sud_est' },
-  { id: 'J16', title: 'Le Conseil des Îles', icon: '🏛️', domain: 'sciences', cluster: 'sud_est' },
-  { id: 'J17', title: 'Le Jardin des Liens', icon: '🌱', domain: 'sciences', cluster: 'sud_est' },
-];
-
-const CLUSTERS: Array<{ key: CatalogGame['cluster']; label: string }> = [
+const CLUSTERS: Array<{ key: CatalogCluster; label: string }> = [
   { key: 'nord_ouest', label: 'Mots & Langage' },
   { key: 'centre', label: 'Sciences & Découvertes' },
   { key: 'nord_est', label: 'Arts & Mouvement' },
@@ -90,42 +51,30 @@ const CLUSTERS: Array<{ key: CatalogGame['cluster']; label: string }> = [
   { key: 'sud_est', label: 'Histoire, Géo & EMC' },
 ];
 
-const LUMA_SVG = `
-<svg class="luma-avatar" width="66" height="66" viewBox="0 0 80 80" aria-hidden="true">
-  <defs>
-    <radialGradient id="lumaGold" cx="40%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="#fff7ae"/>
-      <stop offset="55%" stop-color="#fde047"/>
-      <stop offset="100%" stop-color="#f59e0b"/>
-    </radialGradient>
-  </defs>
-  <path d="M10 22 L12 17 L14 22 L19 24 L14 26 L12 31 L10 26 L5 24 Z" fill="#fef08a"/>
-  <circle cx="69" cy="24" r="2.6" fill="#fef08a"/>
-  <path d="M40 16 C44 16 46 27 50 29 C54 31 65 29 67 33 C69 37 60 44 59 48 C58 52 63 63 59 66 C55 69 46 61 40 61 C34 61 25 69 21 66 C17 63 22 52 21 48 C20 44 11 37 13 33 C15 29 26 31 30 29 C34 27 36 16 40 16 Z"
-        fill="url(#lumaGold)" stroke="#b45309" stroke-width="2.6" stroke-linejoin="round"/>
-  <ellipse cx="40" cy="18" rx="18" ry="8.5" fill="#ffffff" stroke="#1e3a5f" stroke-width="2.5"/>
-  <path d="M24 19 Q40 25 56 19 L54 24 Q40 29 26 24 Z" fill="#1e3a5f"/>
-  <circle cx="40" cy="16" r="3.4" fill="#facc15" stroke="#b45309" stroke-width="1"/>
-  <ellipse cx="32" cy="40" rx="3.4" ry="4.2" fill="#1e293b"/>
-  <circle cx="31" cy="38.5" r="1.3" fill="#ffffff"/>
-  <ellipse cx="48" cy="40" rx="3.4" ry="4.2" fill="#1e293b"/>
-  <circle cx="47" cy="38.5" r="1.3" fill="#ffffff"/>
-  <ellipse cx="26" cy="45" rx="3.6" ry="2" fill="#fb7185" opacity="0.65"/>
-  <ellipse cx="54" cy="45" rx="3.6" ry="2" fill="#fb7185" opacity="0.65"/>
-  <path d="M35 46 Q40 51 45 46" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M28 56 Q40 62 52 56 L49 63 Q40 67 31 63 Z" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.8"/>
-  <path d="M34 57 Q40 63 46 57 L43 65 L40 61 L37 65 Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.4"/>
-</svg>`;
-
-const COMPASS_SVG = `
-<svg class="map-compass" width="82" height="82" viewBox="0 0 100 100" aria-hidden="true">
-  <circle cx="50" cy="50" r="38" fill="rgba(255,250,238,0.5)" stroke="#7c532e" stroke-width="3"/>
-  <polygon points="50,12 58,48 50,42 42,48" fill="#b45309"/>
-  <polygon points="50,88 58,52 50,58 42,52" fill="#7c532e"/>
-  <polygon points="12,50 48,42 42,50 48,58" fill="#7c532e"/>
-  <polygon points="88,50 52,42 58,50 52,58" fill="#7c532e"/>
-  <text x="50" y="9" text-anchor="middle" font-size="11" font-weight="bold" fill="#4e2b0d">N</text>
-</svg>`;
+function renderSlotTray(
+  label: string,
+  count: number,
+  icon: string,
+  cellClass: 'tray-cell--chest' | 'tray-cell--sack' | 'tray-cell--crystal',
+): string {
+  const filled = Math.min(10, Math.max(0, count));
+  const cells = Array.from({ length: 10 }, (_, idx) =>
+    idx < filled
+      ? `<div class="tray-cell ${cellClass}" aria-hidden="true">${icon}</div>`
+      : `<div class="tray-cell luma-slot-tray__cell--ghost" aria-hidden="true"></div>`,
+  ).join('');
+  return `
+    <div class="tray-card">
+      <div class="tray-header">
+        <span>${label}</span>
+        <span class="luma-tabular">${count}</span>
+      </div>
+      <div class="luma-slot-tray" role="img" aria-label="${label} : ${count} sur plateau de 10 cases">
+        ${cells}
+      </div>
+    </div>
+  `;
+}
 
 function getJ01StepsForClass(cls: ClasseInfo): J01StepSpec[] {
   return cls.code === 'CP' ? buildCpMission(cls.seed) : buildCe1Mission(cls.seed);
@@ -161,19 +110,17 @@ const hudBottom = document.getElementById('hud-bottom')!;
 
 let ecranActif: ScreenMode = 'accueil';
 let jeuActif: GameId = 'J01';
-let classeActive: ClasseInfo = CLASSES[1]!; // CE1 par défaut
+let classeActive: ClasseInfo = CLASSES[1]!; // Sélecteur affiché uniquement à l'intérieur des jeux
 let filtreDomaine: DomainFilter = 'all';
 let sonActive = true;
 let showParentInfo = false;
 let showOptionsInfo = false;
 
-// État J01
 let j01Steps: J01StepSpec[] = getJ01StepsForClass(classeActive);
 let j01Idx = 0;
 let cargo: Cargo = { ...j01Steps[0]!.cargoInitial };
 let phareAllume = false;
 
-// État J02
 let j02Steps: J02StepSpec[] = getJ02StepsForClass(classeActive);
 let j02Idx = 0;
 let j02Strategie = '';
@@ -181,7 +128,6 @@ let j02Reponse = '';
 let j02AutomatesRepares = 0;
 let j02AutomateActif = false;
 
-// État partagé
 let modeCalme = false;
 let modeAccompagne = false;
 let feedback = '';
@@ -229,25 +175,12 @@ function speak(text: string): void {
   window.speechSynthesis.speak(u);
 }
 
-function launchGame(gameId: GameId, cls?: ClasseInfo): void {
-  if (cls) {
-    classeActive = cls;
-    j01Steps = getJ01StepsForClass(cls);
-    j01Idx = 0;
-    cargo = { ...currentJ01Step().cargoInitial };
-    phareAllume = false;
-    j02Steps = getJ02StepsForClass(cls);
-    j02Idx = 0;
-    j02Strategie = '';
-    j02Reponse = '';
-    j02AutomateActif = false;
-  }
+function launchGame(gameId: GameId): void {
   ecranActif = 'jeu';
   jeuActif = gameId;
   feedback = '';
   feedbackKind = '';
   showHelp = false;
-
   if (phaserGame) {
     if (gameId === 'J02') {
       phaserGame.scene.stop('J01UnCoffreDixSacsScene');
@@ -394,8 +327,8 @@ function renderHome(): void {
 
   const visibleGames =
     filtreDomaine === 'all'
-      ? CATALOG_22
-      : CATALOG_22.filter((g) => g.domain === filtreDomaine);
+      ? LUMA_CATALOG_22
+      : LUMA_CATALOG_22.filter((g) => g.domain === filtreDomaine);
 
   const clustersHtml = CLUSTERS.map((cl) => {
     const items = visibleGames.filter((g) => g.cluster === cl.key);
@@ -408,10 +341,7 @@ function renderHome(): void {
             if (g.playable) {
               return `
                 <div class="map-node playable">
-                  <div class="node-head">
-                    <span>${g.icon} ${g.id} · ${g.title}</span>
-                    <span>⭐ ${classeActive.code}</span>
-                  </div>
+                  <span>${g.icon} ${g.id} · ${g.title}</span>
                   <button class="play-gold-btn" data-launch="${g.playable}">▶ JOUER</button>
                 </div>
               `;
@@ -419,7 +349,7 @@ function renderHome(): void {
             return `
               <div class="map-node locked" aria-disabled="true">
                 <span>${g.icon} ${g.id} · ${g.title}</span>
-                <span class="node-badge-soon">Bientôt</span>
+                <span class="node-badge-soon">🔒 Bientôt</span>
               </div>
             `;
           })
@@ -437,24 +367,23 @@ function renderHome(): void {
           <div class="profile-bar-wrap">
             <span>⭐</span>
             <div class="profile-track"><div class="profile-fill" style="width:${Math.max(6, pct)}%"></div></div>
-            <span>${totalEtoiles} / 150</span>
+            <span class="luma-tabular">${totalEtoiles} / 150</span>
           </div>
         </div>
       </div>
 
       <div class="home-emblem">
-        ${LUMA_SVG}
         <div class="brand-logo" aria-label="Les Mondes de Luma">
           <span class="line1">LES MONDES</span>
           <span class="line2">
             <span class="de-word">DE</span>
-            <span class="l-letter l-l">L</span><span class="l-letter l-u">U</span><span class="l-letter l-m">M</span><span class="l-letter l-a">A</span>
+            <span class="l-l">L</span><span class="l-u">U</span><span class="l-m">M</span><span class="l-a">A</span>
           </span>
         </div>
       </div>
 
       <div class="home-actions-top">
-        <button class="parchment-btn" id="home-btn-trophees">🏆 Progrès (${totalEtoiles})</button>
+        <button class="parchment-btn" id="home-btn-trophees">🏆 Progrès (<span class="luma-tabular">${totalEtoiles}</span>)</button>
         <button class="parchment-btn" id="home-btn-options">⚙️ Options</button>
       </div>
     </header>
@@ -463,7 +392,7 @@ function renderHome(): void {
       <div class="map-header-stack">
         <div class="map-banner">LA CARTE AUX 22 JEUX · SÉLECTIONNE TON AVENTURE !</div>
         <div class="domain-tabs" role="tablist" aria-label="Filtrer par domaine">
-          <button class="domain-tab ${filtreDomaine === 'all' ? 'active' : ''}" data-domain="all">Tous les jeux (22)</button>
+          <button class="domain-tab ${filtreDomaine === 'all' ? 'active' : ''}" data-domain="all">Tous les jeux (<span class="luma-tabular">22</span>)</button>
           <button class="domain-tab ${filtreDomaine === 'nombres' ? 'active' : ''}" data-domain="nombres">Nombres & Calculs</button>
           <button class="domain-tab ${filtreDomaine === 'mots' ? 'active' : ''}" data-domain="mots">Mots & Langage</button>
           <button class="domain-tab ${filtreDomaine === 'sciences' ? 'active' : ''}" data-domain="sciences">Sciences & Découvertes</button>
@@ -472,34 +401,21 @@ function renderHome(): void {
       </div>
 
       ${showOptionsInfo ? `<div class="help-drawer" role="region" aria-label="Options d'accessibilité">
-        <strong>Options & Accessibilité :</strong>
+        <strong>Options d’accessibilité :</strong>
         <button class="mini-pill" id="opt-calme">😌 Mode calme : ${modeCalme ? 'Activé' : 'Désactivé'}</button>
-        ${CLASSES.map((c) => `<button class="mini-pill" data-opt-cls="${c.code}" style="${c.code === classeActive.code ? 'background:#fde68a;font-weight:900;' : ''}">Classe ${c.code}</button>`).join('')}
       </div>` : ''}
 
       ${showParentInfo ? `<div class="help-drawer" role="region" aria-label="Informations parents">
         <strong>Aide / Parents :</strong> Profil local anonyme, 100 % hors ligne après installation, sans chronomètre ni pénalité.
-        Actuellement jouables : <strong>J01 • L’Archipel des Nombres</strong> et <strong>J02 • Le Royaume des Calculs</strong> (CP à CM2 + passerelles).
+        Le choix de la classe se fait à l’intérieur de chaque jeu.
       </div>` : ''}
 
       <div class="archipelago-map">
-        <svg class="map-route-svg" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M180 390 Q240 240 300 180 T600 220 T960 150 T920 380" fill="none" stroke="#9f1239" stroke-width="4" stroke-dasharray="10 10" opacity="0.55"/>
-        </svg>
         ${clustersHtml}
-        ${COMPASS_SVG}
       </div>
     </main>
 
     <footer class="home-bottombar">
-      <div class="home-bottom-group">
-        <label for="home-class-select" class="parchment-btn" style="cursor:pointer;">
-          🧭 Classe :
-          <select id="home-class-select" style="font:inherit;font-weight:900;background:transparent;border:none;color:inherit;cursor:pointer;">
-            ${CLASSES.map((c) => `<option value="${c.code}" ${c.code === classeActive.code ? 'selected' : ''}>${c.code}</option>`).join('')}
-          </select>
-        </label>
-      </div>
       <div class="home-bottom-group">
         <button class="parchment-btn" id="home-btn-libre">🗺 Mode Libre (J01)</button>
         <button class="parchment-btn" id="home-btn-defis">✨ Défi Calculs (J02)</button>
@@ -521,21 +437,8 @@ function renderHome(): void {
   homeShell.querySelectorAll<HTMLButtonElement>('[data-launch]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const g = btn.dataset.launch as GameId | undefined;
-      if (g) launchGame(g, classeActive);
+      if (g) launchGame(g);
     });
-  });
-
-  homeShell.querySelectorAll<HTMLButtonElement>('[data-opt-cls]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const found = CLASSES.find((c) => c.code === btn.dataset.optCls);
-      if (found) selectClass(found);
-    });
-  });
-
-  const clsSelect = document.getElementById('home-class-select') as HTMLSelectElement | null;
-  clsSelect?.addEventListener('change', () => {
-    const found = CLASSES.find((c) => c.code === clsSelect.value);
-    if (found) selectClass(found);
   });
 
   document.getElementById('home-btn-options')?.addEventListener('click', () => {
@@ -546,8 +449,8 @@ function renderHome(): void {
     modeCalme = !modeCalme;
     render();
   });
-  document.getElementById('home-btn-libre')?.addEventListener('click', () => launchGame('J01', classeActive));
-  document.getElementById('home-btn-defis')?.addEventListener('click', () => launchGame('J02', classeActive));
+  document.getElementById('home-btn-libre')?.addEventListener('click', () => launchGame('J01'));
+  document.getElementById('home-btn-defis')?.addEventListener('click', () => launchGame('J02'));
   document.getElementById('home-btn-son')?.addEventListener('click', () => {
     sonActive = !sonActive;
     render();
@@ -580,35 +483,28 @@ function render(): void {
   hudTop.innerHTML = `
     <header class="topbar">
       <div class="brand-box">
-        ${LUMA_SVG}
         <div class="brand-logo" aria-label="Les Mondes de Luma">
           <span class="line1">LES MONDES</span>
           <span class="line2">
             <span class="de-word">DE</span>
-            <span class="l-letter l-l">L</span><span class="l-letter l-u">U</span><span class="l-letter l-m">M</span><span class="l-letter l-a">A</span>
+            <span class="l-l">L</span><span class="l-u">U</span><span class="l-m">M</span><span class="l-a">A</span>
           </span>
         </div>
       </div>
 
-      <nav class="class-ribbon" aria-label="Choix du jeu et de la classe">
+      <nav class="class-ribbon" aria-label="Navigation et choix de la classe">
         <button class="class-tab" id="btn-home-top">🗺 Carte</button>
-        <button class="class-tab ${jeuActif === 'J01' ? 'active' : ''}" data-game="J01" aria-pressed="${jeuActif === 'J01'}">
-          <span>🏝 J01</span>
-        </button>
-        <button class="class-tab ${jeuActif === 'J02' ? 'active' : ''}" data-game="J02" aria-pressed="${jeuActif === 'J02'}">
-          <span>⚙️ J02</span>
-        </button>
         ${CLASSES.map((c) => {
           const active = c.code === classeActive.code;
           return `<button class="class-tab ${active ? 'active' : ''}" data-cls="${c.code}" aria-pressed="${active}">
-            <span>${active ? '⭐ ' : '🏅 '}${c.code}</span>
+            <span>${active ? '⭐ ' : ''}${c.code}</span>
           </button>`;
         }).join('')}
       </nav>
 
       <div class="mission-hud">
         <div class="mission-pill">
-          <span class="m-title">${jeuActif} · Défi ${activeIdx + 1} / ${stepsLen}</span>
+          <span class="m-title">${jeuActif} · Défi <span class="luma-tabular">${activeIdx + 1} / ${stepsLen}</span></span>
           <div class="mission-bar">
             <div class="mission-track"><div class="mission-fill" style="width:${progressPct}%"></div></div>
             <span class="mission-stars" aria-label="Progression">${stars}</span>
@@ -624,11 +520,10 @@ function render(): void {
     const total = cargoValue(cargo);
     hudBottom.innerHTML = `
       <section class="luma-dialogue" aria-live="polite">
-        ${LUMA_SVG}
         <div class="speech-bubble">
           <h2>J01 · ${classeActive.code} · ${ch.titre}</h2>
           <p>${ch.consigne}</p>
-          <p><strong>Cargaison actuelle :</strong> ${cargo.coffres} coffre${cargo.coffres > 1 ? 's' : ''}, ${cargo.sacs} sac${cargo.sacs > 1 ? 's' : ''}, ${cargo.cristaux} cristal${cargo.cristaux > 1 ? 'ux' : ''} (total : ${total}).</p>
+          <p><strong>Cargaison actuelle :</strong> <span class="luma-tabular">${cargo.coffres}</span> coffres, <span class="luma-tabular">${cargo.sacs}</span> sacs, <span class="luma-tabular">${cargo.cristaux}</span> cristaux (total : <strong class="luma-tabular">${total}</strong>).</p>
         </div>
       </section>
 
@@ -636,6 +531,12 @@ function render(): void {
         ${feedback ? `<div class="feedback-banner ${feedbackKind}" role="status">${feedback}</div>` : ''}
         ${showHelp ? `<div class="help-drawer">💡 <strong>Aide illustrée :</strong> ${ch.aideIllustree}</div>` : ''}
         ${modeAccompagne ? `<div class="help-drawer">👥 <strong>Version accompagnée (adulte) :</strong> ${ch.versionAccompagnee}</div>` : ''}
+
+        <div class="trays-grid" aria-label="Plateaux de cargaison à 10 cases">
+          ${renderSlotTray('Coffres (100)', cargo.coffres, '🧰', 'tray-cell--chest')}
+          ${renderSlotTray('Sacs (10)', cargo.sacs, '💰', 'tray-cell--sack')}
+          ${renderSlotTray('Cristaux (1)', cargo.cristaux, '💎', 'tray-cell--crystal')}
+        </div>
 
         <div class="board-row">
           <div class="pill-cluster">
@@ -703,11 +604,10 @@ function render(): void {
     const step = currentJ02Step();
     hudBottom.innerHTML = `
       <section class="luma-dialogue" aria-live="polite">
-        ${LUMA_SVG}
         <div class="speech-bubble">
           <h2>J02 · ${classeActive.code} · ${step.titre}</h2>
           <p>${step.consigne}</p>
-          <p><strong>Opération :</strong> ${step.expression} · <strong>Automates réparés :</strong> ${j02AutomatesRepares}</p>
+          <p><strong>Opération :</strong> <span class="luma-tabular">${step.expression}</span> · <strong>Automates réparés :</strong> <span class="luma-tabular">${j02AutomatesRepares}</span></p>
         </div>
       </section>
 
@@ -717,12 +617,12 @@ function render(): void {
         ${modeAccompagne ? `<div class="help-drawer">👥 <strong>Atelier calcul posé (adulte) :</strong> ${step.versionAccompagnee}</div>` : ''}
 
         <div class="board-row">
-          ${step.strategiesExemples.map((s) => `<button class="wood-btn ${j02Strategie === s.expression ? 'gold-action' : ''}" data-strat="${s.expression}">⚙️ Stratégie : ${s.label}</button>`).join('')}
+          ${step.strategiesExemples.map((s) => `<button class="wood-btn ${j02Strategie === s.expression ? 'gold-action' : ''}" data-strat="${s.expression}">⚙️ Stratégie : <span class="luma-tabular">${s.label}</span></button>`).join('')}
         </div>
 
         <div class="board-row">
           <label for="j02-answer-input"><strong>Ta réponse :</strong></label>
-          <input id="j02-answer-input" type="text" inputmode="numeric" value="${j02Reponse}" placeholder="Résultat" style="font-size:20px;padding:8px 14px;border-radius:10px;border:2px solid #92400e;width:150px;" />
+          <input id="j02-answer-input" class="j02-input luma-tabular" type="text" inputmode="numeric" value="${j02Reponse}" placeholder="Résultat" />
           <button class="validate-btn" id="btn-j02-validate">✓ RÉPARER L’AUTOMATE</button>
         </div>
 
@@ -774,13 +674,6 @@ function render(): void {
   }
 
   document.getElementById('btn-home-top')?.addEventListener('click', goHome);
-  hudTop.querySelectorAll<HTMLButtonElement>('[data-game]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const g = btn.dataset.game as GameId | undefined;
-      if (g) launchGame(g);
-    });
-  });
-
   hudTop.querySelectorAll<HTMLButtonElement>('[data-cls]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const found = CLASSES.find((c) => c.code === btn.dataset.cls);
@@ -821,7 +714,7 @@ const game = new Phaser.Game({
   width: 1800,
   height: 660,
   transparent: false,
-  backgroundColor: '#5bc0f8',
+  backgroundColor: '#59c3ec',
   scale: {
     mode: Phaser.Scale.NONE,
   },
