@@ -187,7 +187,7 @@ export class J01UnCoffreDixSacsScene extends Phaser.Scene {
     g.lineStyle(2, 0x78350f, 1);
     g.strokeCircle(295, 166, 28);
 
-    // Illustration Cristaux (1) : jusqu'à 10 cristaux bleus facettés (API Phaser 4 pure)
+    // Illustration Cristaux (1) : jusqu'à 10 cristaux bleus facettés (Vector2 Phaser 4)
     const nbCristaux = Math.min(this.cargo.cristaux, 10);
     for (let i = 0; i < nbCristaux; i++) {
       const col = i % 5;
@@ -195,12 +195,12 @@ export class J01UnCoffreDixSacsScene extends Phaser.Scene {
       const cx = 406 + col * 29;
       const cy = 136 + row * 38;
       const pts = [
-        { x: cx, y: cy - 13 },
-        { x: cx + 10, y: cy - 4 },
-        { x: cx + 10, y: cy + 8 },
-        { x: cx, y: cy + 15 },
-        { x: cx - 10, y: cy + 8 },
-        { x: cx - 10, y: cy - 4 },
+        new Phaser.Math.Vector2(cx, cy - 13),
+        new Phaser.Math.Vector2(cx + 10, cy - 4),
+        new Phaser.Math.Vector2(cx + 10, cy + 8),
+        new Phaser.Math.Vector2(cx, cy + 15),
+        new Phaser.Math.Vector2(cx - 10, cy + 8),
+        new Phaser.Math.Vector2(cx - 10, cy - 4),
       ];
       g.fillStyle(0x38bdf8, 1);
       g.fillPoints(pts, true);
