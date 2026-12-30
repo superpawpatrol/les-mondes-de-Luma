@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import {
   AttemptSubmitSchema,
   BackupPayloadSchema,
@@ -14,7 +14,7 @@ import {
 import { runMigrations } from './migrations.js';
 
 export class LumaStore {
-  private readonly db: Database.Database;
+  private readonly db: DatabaseSync;
   private readonly dbPath: string;
 
   constructor(dbPath: string) {
@@ -22,12 +22,24 @@ export class LumaStore {
     if (dbPath !== ':memory:') {
       fs.mkdirSync(path.dirname(dbPath), { recursive: true });
     }
-    this.db = new Database(dbPath);
+    this.db = new DatabaseSync(dbPath);
     runMigrations(this.db);
   }
 
   close(): void {
     this.db.close();
+  }
+
+  private runInTransaction<T>(fn: () => T): T {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = fn();
+      this.db.exec('COMMIT');
+      return result;
+    } catch (err) {
+      this.db.exec('ROLLBACK');
+      throw err;
+    }
   }
 
   getSettings(): Settings {
@@ -57,7 +69,7 @@ export class LumaStore {
 
   submitAttempt(sessionId: string, rawInput: unknown): { duplicated: boolean; conflict: boolean; version: number } {
     const input: AttemptSubmit = AttemptSubmitSchema.parse(rawInput);
-    const tx = this.db.transaction(() => {
+    return this.runInTransaction(() => {
       const session = this.db.prepare('SELECT * FROM sessions WHERE id = ?').get(sessionId) as
         | { id: string; objective_id: string; version: number; hors_bilan: number; sensitive_module: number }
         | undefined;
@@ -96,8 +108,6 @@ export class LumaStore {
       this.db.prepare('UPDATE sessions SET version = ?, updated_at = ? WHERE id = ?').run(nextVersion, now, sessionId);
       return { duplicated: false, conflict: false, version: nextVersion };
     });
-
-    return tx();
   }
 
   countAttempts(sessionId: string): number {
@@ -148,7 +158,7 @@ export class LumaStore {
       fs.copyFileSync(this.dbPath, safetyCopyPath);
     }
 
-    const tx = this.db.transaction(() => {
+    this.runInTransaction(() => {
       this.db.prepare('DELETE FROM attempts').run();
       this.db.prepare('DELETE FROM sessions').run();
       this.db.prepare('DELETE FROM revisions').run();
@@ -176,7 +186,6 @@ export class LumaStore {
       }
     });
 
-    tx();
     return { safetyCopyPath };
   }
 }
