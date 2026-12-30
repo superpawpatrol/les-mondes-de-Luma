@@ -53,29 +53,23 @@
 ## Lot 3 — J01 • L’Archipel des Nombres — Jalon 0.1 : Cadrage des cinq classes (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `specs/j01-archipel-des-nombres.md` : spécification complète de J01 (3 ateliers, règle prioritaire libre/canonique, cas limites `0`, `100`, `1 000` et zéros intercalés, carte des objectifs et prérequis CP–CM2 + passerelle 6e, interactions, erreurs typiques, preuves hors écran et scénarios de recette Vitest/Playwright).
-- `specs/couverture.csv` : ajout de 5 entrées dédiées à la numération (`MA-CP-NUM-01` à `MA-CM2-NUM-01`) attribuées à `J01-archipel-des-nombres`, tout en maintenant les entrées parentes `MA-*-01` (calcul, fractions, décimaux) en `NON_ATTRIBUE`.
-- `specs/passerelles.csv` : attribution de `PAS-CP-CE1-MA` et ajout de `PAS-CM2-6E-MA-NUM` (milliard sur carte de populations fictives) à `J01-archipel-des-nombres`.
-
-### 2. Contrôles réellement exécutés et limites
-- Vérification des programmes officiels 2026-2027 sur Éduscol (Cycle 2 BO n° 41 du 31 octobre 2024 ; Cycle 3 BO n° 16 du 17 avril 2025).
-- Annexe PDF complète du BO n° 16 du 17 avril 2025 non inspectée page par page : repères fins CM1/CM2/6e maintenus en `a_verifier_annexe`.
-- Aucun test Node.js, Vitest ou Playwright exécuté dans ce lot documentaire (`node scripts/verifier-couverture.mjs` à exécuter localement).
-
-### 3. Prochain jalon
-- **Jalon 0.2** : prototyper la scène « Un coffre, dix sacs » (CE1) de bout en bout.
+- `specs/j01-archipel-des-nombres.md`, `specs/couverture.csv`, `specs/passerelles.csv` publiés sur `main` (commit `508bd9b535d8563a6317ac87390cf4f588126064`).
 
 ## Lot 4 — J01 • L’Archipel des Nombres — Jalon 0.2 : Prototype CE1 « Un coffre, dix sacs » (2026-12-30)
 
+### 1. Livrables publiés sur `main` (commit `126ac80e7b6cb484cb664e3571766f56510fadaa`)
+- `packages/shared/src/games/j01/unCoffreDixSacs.ts`, `packages/client/src/scenes/J01UnCoffreDixSacsScene.ts`, `packages/client/src/games/j01/mountJ01Dom.ts`, `packages/client/src/main.ts`, `packages/shared/test/j01.unCoffreDixSacs.test.ts`, `e2e/j01-un-coffre-dix-sacs.spec.ts`, `packages/client/assets/LICENSES.md`.
+
+## Lot 5 — J01 • L’Archipel des Nombres — Jalon 0.3 : Parcours CE1 complet (2026-12-30)
+
 ### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j01/unCoffreDixSacs.ts` : logique pédagogique pure CE1 (échanges 10↔1, règle prioritaire libre `24d 3u` vs canonique avec explication du regroupement, vérification `0`, `100`, `304`, `1 000`, mission 5 étapes avec démonstration, action, difficulté, zéro intercalé et transfert par graine, état de reprise sans données sensibles).
-- `packages/client/src/scenes/J01UnCoffreDixSacsScene.ts` : scène Phaser 4 (`phaser@4.3.0`) avec cargaison visuelle (coffres, sacs, cristaux), transformation visible par échange de 10 et rallumage durable du phare.
-- `packages/client/src/games/j01/mountJ01Dom.ts` et `packages/client/src/main.ts` : commandes DOM accessibles (taille ≥ 20 px, interligne 1,5, clavier/tactile, mode calme, aide illustrée, audio `fr-FR` local, pause/reprise, passer sans pénalité, retour carte/sortie libre, version accompagnée).
-- `packages/client/assets/LICENSES.md` : licences des ressources locales.
-- `packages/shared/test/j01.unCoffreDixSacs.test.ts` (Vitest) et `e2e/j01-un-coffre-dix-sacs.spec.ts` (Playwright).
+- `packages/shared/src/games/j01/ce1Parcours.ts` : déclinaison CE1 complète des trois ateliers (« Un coffre, dix sacs » en découverte, « Le phare des écritures » en pratique variée, « La rivière graduée » en réinvestissement), respectant les périodes CE1 (`P1`, `P2_P3`, `P4_P5`), avec exemples guidés, variantes, erreurs fréquentes expliquées et écritures lettrées françaises.
+- `packages/shared/test/j01.ce1Parcours.test.ts` : suite Vitest testant **1 000 tirages reproductibles** par générateur, cas limites (`0`, `100`, `243`, `304`, `1 000`) et cas ambigu `24d 3u`.
+- `docs/fiches/j01-ce1-fiche-imprimable.md` : fiche imprimable et critères observables hors écran (prérequis CP, manipulations, dictées, droite graduée), sans validation automatique inventée.
+- `e2e/j01-ce1-parcours.spec.ts` : test Playwright CE1 couvrant mission guidée, pratique et transfert.
 
 ### 2. Limites observées
-- Tests TypeScript, Vitest et Playwright non encore exécutés dans cet environnement (à exécuter sur l'hôte Windows ou Debian 13 après `npm install`).
+- Tests TypeScript, Vitest (1 000 tirages) et Playwright non encore exécutés dans cet environnement distant ; exécution requise sur l'hôte Windows ou Debian 13.
 
 ### 3. Prochain jalon
-- **Jalon 0.3** : implémenter les deux autres ateliers (« Le phare des écritures » et « La rivière graduée ») et étendre J01 aux classes CP, CE2, CM1, CM2 et passerelle 6e.
+- **Jalon 0.4** : étendre J01 aux classes **CP** (0 à 100) et **CE2** (0 à 10 000), puis **CM1/CM2** et **passerelle 6e**.
