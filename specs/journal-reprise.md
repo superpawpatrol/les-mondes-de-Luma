@@ -49,3 +49,18 @@
 ### 2. Limites observées
 - Tests Vitest non encore exécutés dans le sandbox (sans accès Internet pour `npm install`).
 - Fichiers produits localement et non encore publiés sur `main`.
+
+## Lot 3 — J01 • L’Archipel des Nombres — Jalon 0.1 : Cadrage des cinq classes (2026-12-30)
+
+### 1. Livrables créés et mis à jour
+- `specs/j01-archipel-des-nombres.md` : spécification complète de J01 (3 ateliers, règle prioritaire libre/canonique, cas limites `0`, `100`, `1 000` et zéros intercalés, carte des objectifs et prérequis CP–CM2 + passerelle 6e, interactions, erreurs typiques, preuves hors écran et scénarios de recette Vitest/Playwright).
+- `specs/couverture.csv` : ajout de 5 entrées dédiées à la numération (`MA-CP-NUM-01` à `MA-CM2-NUM-01`) attribuées à `J01-archipel-des-nombres`, tout en maintenant les entrées parentes `MA-*-01` (calcul, fractions, décimaux) en `NON_ATTRIBUE`.
+- `specs/passerelles.csv` : attribution de `PAS-CP-CE1-MA` et ajout de `PAS-CM2-6E-MA-NUM` (milliard sur carte de populations fictives) à `J01-archipel-des-nombres`.
+
+### 2. Contrôles réellement exécutés et limites
+- Vérification des programmes officiels 2026-2027 sur Éduscol (Cycle 2 BO n° 41 du 31 octobre 2024 ; Cycle 3 BO n° 16 du 17 avril 2025).
+- Annexe PDF complète du BO n° 16 du 17 avril 2025 non inspectée page par page : repères fins CM1/CM2/6e maintenus en `a_verifier_annexe`.
+- Aucun test Node.js, Vitest ou Playwright exécuté dans ce lot documentaire (`node scripts/verifier-couverture.mjs` à exécuter localement).
+
+### 3. Prochain jalon
+- **Jalon 0.2** : implémenter le moteur pur de J01 (générateurs par graine pour les 3 ateliers et les 5 classes + passerelle 6e, validateur libre/canonique, gestion des zéros intercalés) et les tests Vitest associés.
