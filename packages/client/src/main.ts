@@ -260,7 +260,7 @@ function validateJ02(): void {
 
   const evalRes = evaluerStrategieJ02(step, {
     valeur,
-    strategieTexte: j02Strategie || undefined,
+    ...(j02Strategie ? { expression: j02Strategie } : {}),
   });
 
   if (evalRes.exact) {
