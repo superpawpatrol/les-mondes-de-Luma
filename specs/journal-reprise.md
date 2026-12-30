@@ -28,7 +28,10 @@
 - Commit `8b802bfe42fcad916ae9eb93bc62e7b5b9bc8f4a` : `ce1Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CE1.
 
 ## Lot 38 — J04 • Les Architectes du Cristal — Jalon 0.4 : Parcours CP complet (2026-12-30)
-- `packages/shared/src/games/j04/cpParcours.ts` : générateur reproductible et évaluateur CP (`MA-CP-GEO-01`) pour les 3 ateliers (parcours quadrillé avec détection d’inversion droite/gauche, tri de formes en orientations inhabituelles avec détection du rejet du carré tourné, reconnaissance de solides manipulés).
-- `packages/shared/test/j04CpParcours.test.ts` : 1 000 tirages reproductibles Vitest + diagnostic du carré tourné à 45°.
-- `docs/fiches/j04-cp-fiche-manipulation.md` : fiche imprimable CP orale et manipulée avec critères observables pour l’adulte.
-- **Prochain jalon** : **J04 — Jalon 0.5** : Parcours CE2 complet (`ce2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CE2).
+- Commit `e17961d2950c1f33a51f7ea330460e916fe95664` : `cpParcours.ts`, 1 000 tirages Vitest, fiche imprimable CP.
+
+## Lot 39 — J04 • Les Architectes du Cristal — Jalon 0.5 : Parcours CE2 complet (2026-12-30)
+- `packages/shared/src/games/j04/ce2Parcours.ts` : générateur reproductible et évaluateur CE2 (`MA-CE2-GEO-01`) pour les 3 ateliers (description d’une figure à un partenaire avec plusieurs formulations valides, symétrie axiale sur quadrillage, reconnaissance de solides à partir de leurs faces).
+- `packages/shared/test/j04Ce2Parcours.test.ts` : 1 000 tirages reproductibles Vitest + test d’ambiguïté de description.
+- `docs/fiches/j04-ce2-fiche-manipulation.md` : fiche imprimable CE2 (jeu du portrait oral, empreintes de faces, premiers tracés aux instruments).
+- **Prochain jalon** : **J04 — Jalon 0.6** : Parcours CM1 complet (`cm1Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CM1).
