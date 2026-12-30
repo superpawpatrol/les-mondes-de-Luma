@@ -190,3 +190,14 @@ export {
   genererForgeLotsCm1,
   genererMoteurInverseCm1,
 } from './games/j02/cm1Parcours.js';
+export {
+  type J02Cm2Period,
+  type J02Cm2ComplementDecimalItem,
+  type J02Cm2ForgeDecimalItem,
+  type J02Cm2MoteurControleItem,
+  type J02Passerelle6eItem,
+  genererAtelierComplementsCm2,
+  genererForgeDecimauxCm2,
+  genererMoteurControleCm2,
+  buildJ02Passerelle6e,
+} from './games/j02/cm2Parcours.js';

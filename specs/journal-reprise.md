@@ -62,15 +62,18 @@
 - Commit `fde5357225a0e3b58b8a250352ebb11323eda9c8` : `ce2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CE2.
 
 ## Lot 20 — J02 • Le Royaume des Calculs — Jalon 0.6 : Parcours CM1 complet (2026-12-30)
+- Commit `e3a6264980c5353ba465935ca5a43ec32d9c5d40` : `cm1Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CM1.
+
+## Lot 21 — J02 • Le Royaume des Calculs — Jalon 0.7 : Parcours CM2 complet et passerelle 6e (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j02/cm1Parcours.ts` : générateurs reproductibles par graine des 3 ateliers CM1 (distributivité `× 5 = × 10 ÷ 2`, préparation de lots par division euclidienne `0 <= r < d`, `d != 0`, contrôle par opération inverse).
-- `packages/shared/src/index.ts` : exports du parcours CM1 J02.
-- `packages/shared/test/j02.cm1Parcours.test.ts` : 1 000 tirages reproductibles Vitest vérifiant les bornes P1–P5, `0 <= r < d`, `d != 0` et la détection `reste_superieur_au_diviseur`.
-- `docs/fiches/j02-cm1-lots-et-division.md` : fiche imprimable CM1 + critères observables adulte.
+- `packages/shared/src/games/j02/cm2Parcours.ts` : générateurs reproductibles par graine des 3 ateliers CM2 (compléments décimaux à l’unité, opérations sur décimaux, contrôle d’opérations et explication d’ordre de grandeur avec détection `virgule_mal_placee`) + passerelle facultative 6e (`buildJ02Passerelle6e`, `horsBilan: true`).
+- `packages/shared/src/index.ts` : exports du parcours CM2 et de la passerelle 6e J02.
+- `packages/shared/test/j02.cm2Parcours.test.ts` : 1 000 tirages reproductibles Vitest + test passerelle 6e et `d != 0`.
+- `docs/fiches/j02-cm2-decimaux-et-odg.md` : fiche imprimable CM2 + critères observables adulte.
 
 ### 2. Limites observées
 - Aucun test exécuté dans cet environnement distant ; validation locale requise (`npm test`).
 
 ### 3. Prochain jalon
-- **J02 — Jalon 0.7** : Parcours CM2 complet et passerelle 6e (contrôle d’opérations avec entiers et décimaux, explication d’un ordre de grandeur, choix de procédure avec décimaux dans un problème inédit isolé du bilan CM2).
+- **J02 — Jalon 0.8** : Les cinq passerelles facultatives (« En route vers… » CP→CE1 jusqu’à CM2→6e) avec isolation stricte du bilan courant.
