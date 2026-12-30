@@ -118,3 +118,18 @@ export {
   genererItemCm1PhareEcritures,
   genererItemCm1RiviereGraduee,
 } from './games/j01/cm1Parcours.js';
+export {
+  type Cm2Period,
+  type ClassesCm2,
+  type Cm2EcritureItem,
+  type Cm2PortItem,
+  type Passerelle6eItem,
+  maxForCm2Period,
+  classesCm2Value,
+  toCanonicalCm2,
+  isCanonicalCm2,
+  evaluerClassesCm2,
+  genererItemCm2PhareEcritures,
+  genererItemCm2RiviereGraduee,
+  buildPasserelle6eMilliard,
+} from './games/j01/cm2Parcours.js';

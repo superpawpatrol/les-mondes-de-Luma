@@ -29,16 +29,19 @@
 - Commits `320b9e017a9150a6201b0efe56413595fe97d310` et `c26f14156b02b04691564bddc451195f53d954ef` : `ce2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CE2, correctif TS2375.
 
 ## Lot 9 — J01 • L’Archipel des Nombres — Jalon 0.6 : Parcours CM1 complet (2026-12-30)
+- Commit `bead5879810e711111af9057c43a1f571396028b` : `cm1Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CM1.
+
+## Lot 10 — J01 • L’Archipel des Nombres — Jalon 0.7 : Parcours CM2 complet et passerelle 6e (2026-12-30)
 
 ### 1. Livrables créés et mis à jour
-- `packages/shared/src/games/j01/cm1Parcours.ts` : `CargoCm1` (6 rangs jusqu'à `999 999`), règle prioritaire libre vs canonique sur `405 070`, générateurs reproductibles pour « Le phare des écritures » (zéros intercalés sur 6 chiffres, classes de 3 chiffres, nombre de milliers) et « La rivière graduée » (comparaison, rangement, encadrement au millier).
-- `packages/shared/src/index.ts` : réexport de `cm1Parcours.js`.
-- `packages/shared/test/j01.cm1Parcours.test.ts` : tests Vitest couvrant 1 000 tirages reproductibles par générateur, cas limites (`0`, `100`, `1 000`, `405 070`, `999 999`) et cas ambigu `405 milliers + 7 dizaines`.
-- `docs/fiches/j01-cm1-fiche-imprimable.md` : fiche imprimable CM1 avec critères observables hors écran.
+- `packages/shared/src/games/j01/cm2Parcours.ts` : `ClassesCm2` (millions, milliers, unités simples jusqu'à `999 999 999`), règle prioritaire libre vs canonique sur `1 250 milliers`, générateurs reproductibles pour « Le phare des écritures » (zéros intercalés sur 9 chiffres, nombre de millions) et « La rivière graduée » (comparaison/rangement de populations fictives de ports, encadrement au million), et passerelle facultative 6e (`horsBilan: true`, milliard).
+- `packages/shared/src/index.ts` : réexport de `cm2Parcours.js`.
+- `packages/shared/test/j01.cm2Parcours.test.ts` : tests Vitest couvrant 1 000 tirages reproductibles par générateur, cas limites (`0`, `100`, `1 000`, `12 040 005`, `999 999 999`) et passerelle 6e.
+- `docs/fiches/j01-cm2-fiche-imprimable.md` : fiche imprimable CM2 avec critères observables hors écran.
 
 ### 2. Limites observées
-- Tests TypeScript, Vitest (1 000 tirages CM1) et Playwright non encore exécutés dans cet environnement distant ; exécution requise sur l'hôte Windows ou Debian 13.
-- Les repères fins P1–P5 de l'annexe Cycle 3 (BO n° 16 du 17 avril 2025) restent à vérifier page par page sur le PDF complet.
+- Tests TypeScript, Vitest (1 000 tirages CM2) et Playwright non encore exécutés dans cet environnement distant ; exécution requise sur l'hôte Windows ou Debian 13.
+- Les 5 niveaux CP → CM2 sont désormais implémentés dans `@luma/shared` ; l'intégration du sélecteur multi-classes dans l'UI client (`mountJ01Dom.ts`) et la validation E2E complète sur hôte restent à finaliser.
 
 ### 3. Prochain jalon
-- **Jalon 0.7** : développer le parcours **CM2** (jusqu'à `999 999 999`, populations fictives de ports) et la **passerelle 6e** (milliard).
+- **Jalon 0.8 (Fermeture J01)** : intégrer le sélecteur de classe CP–CM2 et passerelles dans le client Phaser 4 / DOM, exécuter la suite complète (`typecheck`, `vitest`, `playwright`) sur Windows et Debian 13, puis préparer le jeu suivant (`J02`).
