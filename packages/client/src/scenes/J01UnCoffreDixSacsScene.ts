@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { Cargo } from '@luma/shared/games/j01/unCoffreDixSacs';
+import type { Cargo } from '@luma/shared';
 
 export class J01UnCoffreDixSacsScene extends Phaser.Scene {
   private cargo: Cargo = { coffres: 0, sacs: 0, cristaux: 0 };

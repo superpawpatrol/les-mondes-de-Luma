@@ -68,3 +68,15 @@ export const BackupPayloadSchema = z.object({
 export type BackupPayload = z.infer<typeof BackupPayloadSchema>;
 
 export * from './pedagogy/engine.js';
+export * from './games/j01/unCoffreDixSacs.js';
+export {
+  type Ce1Period,
+  type Ce1Atelier,
+  type Ce1EcritureItem,
+  type Ce1RiviereItem,
+  maxForPeriod,
+  nombreEnLettresFr,
+  genererItemPhareEcritures,
+  genererItemRiviereGraduee,
+  verifierDecompositionCe1,
+} from './games/j01/ce1Parcours.js';

@@ -7,7 +7,7 @@ import {
   regrouperSacsEnCoffre,
   type Cargo,
   type J01ResumeState,
-} from '@luma/shared/games/j01/unCoffreDixSacs';
+} from '@luma/shared';
 import type { LocalAudioManager } from '../../core/audio';
 import type { J01UnCoffreDixSacsScene } from '../../scenes/J01UnCoffreDixSacsScene';
 
@@ -65,7 +65,7 @@ export function mountJ01Dom(
   container.appendChild(root);
 
   const render = (): void => {
-    const step = steps[Math.min(state.stepIndex, steps.length - 1)];
+    const step = steps[Math.min(state.stepIndex, steps.length - 1)]!;
     const finished = state.stepIndex >= steps.length;
     getScene()?.setStateFromDom(state.cargo, state.phareAllume, modeCalme);
     saveResumeState(state);
@@ -100,7 +100,7 @@ export function mountJ01Dom(
       btnRestart.textContent = 'Rejouer la mission CE1';
       btnRestart.addEventListener('click', () => {
         state.stepIndex = 0;
-        state.cargo = { ...steps[0].cargoInitial };
+        state.cargo = { ...steps[0]!.cargoInitial };
         feedbackText = '';
         showHelp = false;
         render();
@@ -155,7 +155,7 @@ export function mountJ01Dom(
         if (res.valide) {
           state.stepIndex += 1;
           if (state.stepIndex < steps.length) {
-            state.cargo = { ...steps[state.stepIndex].cargoInitial };
+            state.cargo = { ...steps[state.stepIndex]!.cargoInitial };
           } else if (state.suiviAutorise) {
             state.phareAllume = true;
           }
@@ -173,7 +173,7 @@ export function mountJ01Dom(
       makeBtn('Passer cette étape', () => {
         state.stepIndex += 1;
         if (state.stepIndex < steps.length) {
-          state.cargo = { ...steps[state.stepIndex].cargoInitial };
+          state.cargo = { ...steps[state.stepIndex]!.cargoInitial };
         }
         feedbackText = 'Étape passée sans pénalité.';
         showHelp = false;
