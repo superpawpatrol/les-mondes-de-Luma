@@ -74,7 +74,10 @@
 - Commit `07a653a3fcee1940323a09676d0ee7002924d5e6` : `specs/audit-j02-recette-par-classe.md`.
 
 ## Lot 24 — J02 • Le Royaume des Calculs — Jalon 1.0 : Livraison v1.0 partielle (2026-12-30)
-- `docs/fiches/j02-fiche-parent.md` : fiche familiale complète (mission concrète, rôle de l’adulte, interprétation du bilan exactitude/procédure, limites).
-- `CHANGELOG.md` : entrée `0.2.0-j02` (livraison v1.0 partielle J01 + J02).
-- Archive installable : commande `npm run pack:release` (`scripts/pack-release.mjs`) avec scripts Windows (`install.bat`, `start.bat`) et Debian 13 (`install.sh`, `start.sh`).
-- **Prochain jalon** : **J03** (ou validation locale complète Windows/Debian 13 de `npm test`, `npm run build`, Playwright et `npm run pack:release`).
+- `docs/fiches/j02-fiche-parent.md`, `CHANGELOG.md` (`0.2.0-j02`), `scripts/pack-release.mjs`.
+
+## Lot 25 — J03 • La Pâtisserie des Fractions — Jalon 0.1 : Cadrer les cinq classes (2026-12-30)
+- `specs/j03-patisserie-des-fractions.md` : spécification complète CP–CM2 + passerelle 6e, 3 ateliers (« La table des partages », « Le ruban de mesure », « Le livre des équivalences »), règle prioritaire (refus parts inégales, même unité de référence, arithmétique exacte, `0,5 = 0,50`) et scénarios de recette avant le code.
+- `specs/couverture.csv` : ajout des 5 entrées `MA-CP-FRA-01` à `MA-CM2-FRA-01` (`J03-patisserie-des-fractions`, statut `a_verifier_annexe`).
+- `specs/passerelles.csv` : ajout de `PAS-CM2-6E-MA-FRA` (fraction comme quotient dans un partage guidé).
+- **Prochain jalon** : **J03 — Jalon 0.2** : Prototype CE1 « La table des partages » (moteur pur fractions exactes + refus parts inégales, scène Phaser 4, DOM accessible, Vitest et Playwright).
