@@ -85,7 +85,8 @@ export function genererAtelierComplementsCe1(
 
   const limitA = Math.min(Math.floor(maxVal / 2) - 10, 450);
   const a = 18 + Math.floor(rng() * Math.max(20, limitA));
-  const b = 14 + Math.floor(rng() * Math.min(45, maxVal - a - 5));
+  const maxBDelta = Math.max(1, Math.min(45, maxVal - a - 14));
+  const b = 14 + Math.floor(rng() * maxBDelta);
   const res = a + b;
   const bDiz = Math.floor(b / 10) * 10;
   const bUni = b % 10;
