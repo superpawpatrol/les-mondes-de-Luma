@@ -31,7 +31,10 @@
 - Commit `e17961d2950c1f33a51f7ea330460e916fe95664` : `cpParcours.ts`, 1 000 tirages Vitest, fiche imprimable CP.
 
 ## Lot 39 — J04 • Les Architectes du Cristal — Jalon 0.5 : Parcours CE2 complet (2026-12-30)
-- `packages/shared/src/games/j04/ce2Parcours.ts` : générateur reproductible et évaluateur CE2 (`MA-CE2-GEO-01`) pour les 3 ateliers (description d’une figure à un partenaire avec plusieurs formulations valides, symétrie axiale sur quadrillage, reconnaissance de solides à partir de leurs faces).
-- `packages/shared/test/j04Ce2Parcours.test.ts` : 1 000 tirages reproductibles Vitest + test d’ambiguïté de description.
-- `docs/fiches/j04-ce2-fiche-manipulation.md` : fiche imprimable CE2 (jeu du portrait oral, empreintes de faces, premiers tracés aux instruments).
-- **Prochain jalon** : **J04 — Jalon 0.6** : Parcours CM1 complet (`cm1Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CM1).
+- Commit `5169afaf6ea825c810fc1eec8b82e7db66a97ce5` : `ce2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CE2.
+
+## Lot 40 — J04 • Les Architectes du Cristal — Jalon 0.6 : Parcours CM1 complet (2026-12-30)
+- `packages/shared/src/games/j04/cm1Parcours.ts` : générateur reproductible et évaluateur CM1 (`MA-CM1-GEO-01`) pour les 3 ateliers (parallèles/perpendiculaires en orientations inclinées, symétrie par rapport à un axe oblique `y = x`, patrons valides du cube acceptant plusieurs patrons et rejetant `faces_superposees`).
+- `packages/shared/test/j04Cm1Parcours.test.ts` : 1 000 tirages reproductibles Vitest + test de rejet d’un patron chevauchant.
+- `docs/fiches/j04-cm1-fiche-manipulation.md` : fiche imprimable CM1 (tracés sur papier uni à l’équerre/règle, découpage/pliage de patrons).
+- **Prochain jalon** : **J04 — Jalon 0.7** : Parcours CM2 complet et passerelle 6e (`cm2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CM2).
