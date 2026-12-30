@@ -187,37 +187,25 @@ export class J01UnCoffreDixSacsScene extends Phaser.Scene {
     g.lineStyle(2, 0x78350f, 1);
     g.strokeCircle(295, 166, 28);
 
-    // Illustration Cristaux (1) : jusqu'à 10 cristaux bleus facettés
+    // Illustration Cristaux (1) : jusqu'à 10 cristaux bleus facettés (API Phaser 4 pure)
     const nbCristaux = Math.min(this.cargo.cristaux, 10);
     for (let i = 0; i < nbCristaux; i++) {
       const col = i % 5;
       const row = Math.floor(i / 5);
       const cx = 406 + col * 29;
       const cy = 136 + row * 38;
+      const pts = [
+        { x: cx, y: cy - 13 },
+        { x: cx + 10, y: cy - 4 },
+        { x: cx + 10, y: cy + 8 },
+        { x: cx, y: cy + 15 },
+        { x: cx - 10, y: cy + 8 },
+        { x: cx - 10, y: cy - 4 },
+      ];
       g.fillStyle(0x38bdf8, 1);
-      g.fillPoints(
-        [
-          new Phaser.Geom.Point(cx, cy - 13),
-          new Phaser.Geom.Point(cx + 10, cy - 4),
-          new Phaser.Geom.Point(cx + 10, cy + 8),
-          new Phaser.Geom.Point(cx, cy + 15),
-          new Phaser.Geom.Point(cx - 10, cy + 8),
-          new Phaser.Geom.Point(cx - 10, cy - 4),
-        ],
-        true
-      );
+      g.fillPoints(pts, true);
       g.lineStyle(1.5, 0x0369a1, 1);
-      g.strokePoints(
-        [
-          new Phaser.Geom.Point(cx, cy - 13),
-          new Phaser.Geom.Point(cx + 10, cy - 4),
-          new Phaser.Geom.Point(cx + 10, cy + 8),
-          new Phaser.Geom.Point(cx, cy + 15),
-          new Phaser.Geom.Point(cx - 10, cy + 8),
-          new Phaser.Geom.Point(cx - 10, cy - 4),
-        ],
-        true
-      );
+      g.strokePoints(pts, true);
     }
 
     // 6. Plaque bois en haut
