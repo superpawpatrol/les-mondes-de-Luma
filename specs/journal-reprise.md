@@ -22,8 +22,10 @@
 - Commit `1f876f4f099dd55d71604ffe42307430d747c7e0` : `specs/j04-architectes-du-cristal.md`, `specs/couverture.csv`, `specs/passerelles.csv`.
 
 ## Lot 36 — J04 • Les Architectes du Cristal — Jalon 0.2 : Prototype CE1 « Le plan perdu » (2026-12-30)
-- `packages/shared/src/games/j04/planPerdu.ts` : logique pédagogique pure CE1 (démonstration façade sur quadrillage, action angle droit tourné à 45° avec plusieurs constructions valides, transfert symétrie par pliage avec détection de l’erreur de translation, séparation stricte `ecranValide` vs `maniementInstrumentsPapierValide: false`).
-- `packages/client/src/scenes/J04PlanPerduScene.ts` : scène 2D Phaser 4 (`phaser@4.3.0`) avec quadrillage zoomable (`100 %`, `150 %`, `200 %`), axe de symétrie, mode calme et reconstruction progressive des ailes du palais de cristal.
-- `packages/shared/test/j04PlanPerdu.test.ts` : tests Vitest de reproductibilité par graine, orientations inhabituelles, constructions multiples valides et diagnostic de symétrie.
-- `e2e/j04-plan-perdu.spec.ts` : scénario Playwright de base pour la scène « Le plan perdu ».
-- **Prochain jalon** : **J04 — Jalon 0.3** : Parcours CE1 complet (3 ateliers, 1 000 tirages Vitest, fiche imprimable CE1).
+- Commit `8a733fddb9d563e9d4edadb9f11ba3847fd2ac88` : `planPerdu.ts`, `J04PlanPerduScene.ts`, tests Vitest et Playwright.
+
+## Lot 37 — J04 • Les Architectes du Cristal — Jalon 0.3 : Parcours CE1 complet (2026-12-30)
+- `packages/shared/src/games/j04/ce1Parcours.ts` : générateur reproductible et évaluateur pour les 3 ateliers CE1 (« Le plan perdu », « Les miroirs du palais », « Le chantier sur papier »), couvrant exemple guidé, pratique variée et transfert, avec constructions multiples valides et séparation `ecranValide` / `maniementInstrumentsPapierValide: false`.
+- `packages/shared/test/j04Ce1Parcours.test.ts` : 1 000 tirages reproductibles Vitest + test du cas ambigu (deux sommets valides pour un angle droit tourné à 45°).
+- `docs/fiches/j04-ce1-fiche-manipulation.md` : fiche imprimable CE1 (gabarit d’angle droit par pliage, axe de symétrie réel, tri de solides) avec critères observables pour l’adulte.
+- **Prochain jalon** : **J04 — Jalon 0.4** : Parcours CP complet (`cpParcours.ts`, 1 000 tirages Vitest, fiche imprimable CP).
