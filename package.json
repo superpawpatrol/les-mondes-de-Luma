@@ -11,9 +11,9 @@
   "scripts": {
     "check:couverture": "node scripts/verifier-couverture.mjs",
     "check:phaser": "node scripts/verifier-phaser.mjs",
-    "typecheck": "npm run typecheck --workspaces",
+    "typecheck": "npm run build -w packages/shared && npm run typecheck --workspaces",
     "build": "npm run build -w packages/shared && npm run build -w packages/client && npm run build -w packages/server",
-    "test": "vitest run",
+    "test": "npm run build -w packages/shared && vitest run",
     "test:e2e": "playwright test",
     "dev:server": "npm run dev -w packages/server",
     "dev:client": "npm run dev -w packages/client",
@@ -22,6 +22,6 @@
   "devDependencies": {
     "@playwright/test": "^1.52.0",
     "typescript": "^5.8.2",
-    "vitest": "^3.1.1"
+    "vitest": "^5.1.2"
   }
 }

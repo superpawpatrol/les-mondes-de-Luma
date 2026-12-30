@@ -33,7 +33,7 @@ export const AttemptSubmitSchema = z.object({
   expectedVersion: z.number().int().min(1),
   challengeIndex: z.number().int().min(0).max(4),
   outcome: z.enum(['autonome', 'aidee', 'correction_montree']),
-  answerPayload: z.record(z.unknown()).optional(),
+  answerPayload: z.record(z.string(), z.unknown()).optional(),
 });
 export type AttemptSubmit = z.infer<typeof AttemptSubmitSchema>;
 
