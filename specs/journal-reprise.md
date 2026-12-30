@@ -25,7 +25,10 @@
 - Commit `8a733fddb9d563e9d4edadb9f11ba3847fd2ac88` : `planPerdu.ts`, `J04PlanPerduScene.ts`, tests Vitest et Playwright.
 
 ## Lot 37 — J04 • Les Architectes du Cristal — Jalon 0.3 : Parcours CE1 complet (2026-12-30)
-- `packages/shared/src/games/j04/ce1Parcours.ts` : générateur reproductible et évaluateur pour les 3 ateliers CE1 (« Le plan perdu », « Les miroirs du palais », « Le chantier sur papier »), couvrant exemple guidé, pratique variée et transfert, avec constructions multiples valides et séparation `ecranValide` / `maniementInstrumentsPapierValide: false`.
-- `packages/shared/test/j04Ce1Parcours.test.ts` : 1 000 tirages reproductibles Vitest + test du cas ambigu (deux sommets valides pour un angle droit tourné à 45°).
-- `docs/fiches/j04-ce1-fiche-manipulation.md` : fiche imprimable CE1 (gabarit d’angle droit par pliage, axe de symétrie réel, tri de solides) avec critères observables pour l’adulte.
-- **Prochain jalon** : **J04 — Jalon 0.4** : Parcours CP complet (`cpParcours.ts`, 1 000 tirages Vitest, fiche imprimable CP).
+- Commit `8b802bfe42fcad916ae9eb93bc62e7b5b9bc8f4a` : `ce1Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CE1.
+
+## Lot 38 — J04 • Les Architectes du Cristal — Jalon 0.4 : Parcours CP complet (2026-12-30)
+- `packages/shared/src/games/j04/cpParcours.ts` : générateur reproductible et évaluateur CP (`MA-CP-GEO-01`) pour les 3 ateliers (parcours quadrillé avec détection d’inversion droite/gauche, tri de formes en orientations inhabituelles avec détection du rejet du carré tourné, reconnaissance de solides manipulés).
+- `packages/shared/test/j04CpParcours.test.ts` : 1 000 tirages reproductibles Vitest + diagnostic du carré tourné à 45°.
+- `docs/fiches/j04-cp-fiche-manipulation.md` : fiche imprimable CP orale et manipulée avec critères observables pour l’adulte.
+- **Prochain jalon** : **J04 — Jalon 0.5** : Parcours CE2 complet (`ce2Parcours.ts`, 1 000 tirages Vitest, fiche imprimable CE2).
