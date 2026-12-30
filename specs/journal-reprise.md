@@ -71,5 +71,10 @@
 - Commit `119c98ce2efe9f95e06ef4b96b77388bb15c17e9` : `passerelles.ts`, tests Vitest d'immutabilité.
 
 ## Lot 23 — J02 • Le Royaume des Calculs — Jalon 0.9 : Audit et recette par classe (2026-12-30)
-- `specs/audit-j02-recette-par-classe.md` : rapport d’audit complet objectif par objectif (CP à 6e + 5 passerelles), vérification de la règle spécifique J02, contrôles transversaux et limites / besoins de validation humaine.
-- Prochain jalon : **J02 — Jalon 1.0** : Livraison v1.0 J02 (fiche parent, README, CHANGELOG, packaging ZIP).
+- Commit `07a653a3fcee1940323a09676d0ee7002924d5e6` : `specs/audit-j02-recette-par-classe.md`.
+
+## Lot 24 — J02 • Le Royaume des Calculs — Jalon 1.0 : Livraison v1.0 partielle (2026-12-30)
+- `docs/fiches/j02-fiche-parent.md` : fiche familiale complète (mission concrète, rôle de l’adulte, interprétation du bilan exactitude/procédure, limites).
+- `CHANGELOG.md` : entrée `0.2.0-j02` (livraison v1.0 partielle J01 + J02).
+- Archive installable : commande `npm run pack:release` (`scripts/pack-release.mjs`) avec scripts Windows (`install.bat`, `start.bat`) et Debian 13 (`install.sh`, `start.sh`).
+- **Prochain jalon** : **J03** (ou validation locale complète Windows/Debian 13 de `npm test`, `npm run build`, Playwright et `npm run pack:release`).
