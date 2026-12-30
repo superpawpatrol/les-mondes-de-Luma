@@ -16,12 +16,12 @@ import type { J01UnCoffreDixSacsScene } from '../../scenes/J01UnCoffreDixSacsSce
 
 const STORAGE_KEY = 'luma:j01:resume:v1';
 
-const CLASS_META: Record<ClasseDepart, { label: string; bornes: string; color: string }> = {
-  CP: { label: 'CP', bornes: 'Entiers jusqu’à 100 (mission 47)', color: '#0f766e' },
-  CE1: { label: 'CE1', bornes: 'Entiers jusqu’à 1 000 (mission 243)', color: '#1d4ed8' },
-  CE2: { label: 'CE2', bornes: 'Entiers jusqu’à 10 000 (mission 4 050)', color: '#7c3aed' },
-  CM1: { label: 'CM1', bornes: 'Entiers jusqu’à 999 999 (mission 405 070)', color: '#b45309' },
-  CM2: { label: 'CM2', bornes: 'Entiers jusqu’à 999 999 999 (ports)', color: '#be123c' },
+const CLASS_META: Record<ClasseDepart, { label: string; bornes: string; pillCls: string }> = {
+  CP: { label: 'CP', bornes: 'Entiers jusqu’à 100', pillCls: 'luma-pill-cp' },
+  CE1: { label: 'CE1', bornes: 'Entiers jusqu’à 1 000', pillCls: 'luma-pill-ce1' },
+  CE2: { label: 'CE2', bornes: 'Entiers jusqu’à 10 000', pillCls: 'luma-pill-ce2' },
+  CM1: { label: 'CM1', bornes: 'Entiers jusqu’à 999 999', pillCls: 'luma-pill-cm1' },
+  CM2: { label: 'CM2', bornes: 'Entiers jusqu’à 999 999 999', pillCls: 'luma-pill-cm2' },
 };
 
 function buildStepsForClass(classe: ClasseDepart, seed: number): J01StepSpec[] {
@@ -58,8 +58,8 @@ function buildStepsForClass(classe: ClasseDepart, seed: number): J01StepSpec[] {
       {
         id: 'demo',
         titre: 'CM1 • Classe des milliers — Préparer 405 milliers',
-        consigne: 'Dans 405 070, compose la classe des milliers : 405 (4 coffres, 0 sac, 5 cristaux).',
-        aideAudio: 'Compose quatre cent cinq pour la classe des milliers de quatre cent cinq mille soixante-dix.',
+        consigne: 'Dans 405 070, compose la classe des milliers : 405.',
+        aideAudio: 'Compose quatre cent cinq pour la classe des milliers.',
         aideIllustree: '405 070 = 405 milliers et 070 unités.',
         cible: 405,
         mode: 'canonique',
@@ -112,7 +112,7 @@ function saveResumeState(state: J01ResumeState): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Aucune donnée sensible stockée
+    // Aucune donnée sensible
   }
 }
 
@@ -130,7 +130,7 @@ export function mountJ01Dom(
   let showHelp = false;
 
   const root = document.createElement('section');
-  root.className = 'luma-card';
+  root.className = 'luma-deck';
   root.setAttribute('aria-label', 'Atelier J01 Un coffre, dix sacs');
   root.style.fontSize = '20px';
   root.style.lineHeight = '1.5';
@@ -156,52 +156,64 @@ export function mountJ01Dom(
 
     root.innerHTML = '';
 
-    // Barre de sélection de classe (CP -> CM2)
+    // 1. Barre bois de sélection de classe (CP -> CM2) + progression étoiles
+    const topHud = document.createElement('div');
+    topHud.className = 'luma-hud-bar';
+
     const nav = document.createElement('nav');
-    nav.className = 'luma-class-bar';
+    nav.className = 'luma-wood-bar';
     nav.setAttribute('aria-label', 'Choix de la classe');
     (['CP', 'CE1', 'CE2', 'CM1', 'CM2'] as const).forEach((cls) => {
+      const m = CLASS_META[cls];
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = cls === activeClass ? 'luma-pill luma-pill-active' : 'luma-pill';
+      btn.className = `luma-pill ${m.pillCls}${cls === activeClass ? ' luma-pill-active' : ''}`;
       btn.setAttribute('aria-pressed', String(cls === activeClass));
-      btn.textContent = cls;
+      btn.textContent = cls === activeClass ? `★ ${cls} · ${m.bornes}` : cls;
       btn.addEventListener('click', () => selectClass(cls));
       nav.appendChild(btn);
     });
-    root.appendChild(nav);
 
-    // Badge de niveau actif + progression
-    const meta = CLASS_META[activeClass];
-    const headerRow = document.createElement('div');
-    headerRow.className = 'luma-header-row';
-    const badge = document.createElement('span');
-    badge.className = 'luma-badge';
-    badge.style.backgroundColor = modeCalme ? '#475569' : meta.color;
-    badge.textContent = `Classe active : ${meta.label} — ${meta.bornes}`;
-    const progress = document.createElement('span');
-    progress.className = 'luma-progress';
-    progress.textContent = finished ? 'Mission terminée' : `Défi ${state.stepIndex + 1} / ${steps.length}`;
-    headerRow.append(badge, progress);
-    root.appendChild(headerRow);
+    const prog = document.createElement('div');
+    prog.className = 'luma-mission-pill';
+    const stars = Array.from({ length: steps.length }, (_, i) => (i < state.stepIndex ? '★' : '☆')).join('');
+    prog.textContent = finished
+      ? `Mission ${activeClass} terminée ! ${stars}`
+      : `Défi ${state.stepIndex + 1} / ${steps.length}  ${stars}`;
 
+    topHud.append(nav, prog);
+    root.appendChild(topHud);
+
+    // 2. Bulle de dialogue avec mascotte Luma Capitaine
+    const bubbleRow = document.createElement('div');
+    bubbleRow.className = 'luma-mascot-row';
+
+    const mascot = document.createElement('div');
+    mascot.className = 'luma-mascot';
+    mascot.setAttribute('aria-hidden', 'true');
+    mascot.textContent = '⭐';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'luma-bubble';
     const title = document.createElement('h2');
     title.className = 'luma-title';
     title.textContent = finished ? `Mission ${activeClass} terminée !` : step.titre;
-    root.appendChild(title);
+    bubble.appendChild(title);
 
     if (paused) {
       const p = document.createElement('p');
       p.textContent = 'Séance en pause. Ta progression est sauvegardée sans données sensibles.';
       const btnResume = document.createElement('button');
       btnResume.type = 'button';
-      btnResume.className = 'luma-btn luma-btn-primary';
+      btnResume.className = 'luma-btn luma-btn-validate';
       btnResume.textContent = 'Reprendre la mission';
       btnResume.addEventListener('click', () => {
         paused = false;
         render();
       });
-      root.append(p, btnResume);
+      bubble.append(p, btnResume);
+      bubbleRow.append(mascot, bubble);
+      root.appendChild(bubbleRow);
       return;
     }
 
@@ -212,7 +224,7 @@ export function mountJ01Dom(
         : 'Mission accomplie !';
       const btnRestart = document.createElement('button');
       btnRestart.type = 'button';
-      btnRestart.className = 'luma-btn luma-btn-primary';
+      btnRestart.className = 'luma-btn luma-btn-validate';
       btnRestart.textContent = `Rejouer la mission ${activeClass}`;
       btnRestart.addEventListener('click', () => {
         state.stepIndex = 0;
@@ -221,20 +233,26 @@ export function mountJ01Dom(
         showHelp = false;
         render();
       });
-      root.append(endMsg, btnRestart);
+      bubble.append(endMsg, btnRestart);
+      bubbleRow.append(mascot, bubble);
+      root.appendChild(bubbleRow);
       return;
     }
 
     const consigne = document.createElement('p');
     consigne.className = 'luma-consigne';
     consigne.textContent = step.consigne;
-    root.appendChild(consigne);
-
     const counters = document.createElement('p');
-    counters.className = 'luma-counters';
+    counters.className = 'luma-counters-inline';
     counters.setAttribute('aria-live', 'polite');
     counters.textContent = `Cargaison actuelle : ${state.cargo.coffres} coffre(s), ${state.cargo.sacs} sac(s), ${state.cargo.cristaux} cristal(aux).`;
-    root.appendChild(counters);
+    bubble.append(consigne, counters);
+    bubbleRow.append(mascot, bubble);
+    root.appendChild(bubbleRow);
+
+    // 3. Pupitre parchemin encadré de bois
+    const board = document.createElement('div');
+    board.className = 'luma-parchment';
 
     const makeBtn = (label: string, onClick: () => void, cls = 'luma-btn'): HTMLButtonElement => {
       const b = document.createElement('button');
@@ -254,28 +272,34 @@ export function mountJ01Dom(
     const grpCompose = document.createElement('div');
     grpCompose.className = 'luma-group';
     grpCompose.append(
-      makeBtn('+1 coffre (100)', () => updateCargo({ ...state.cargo, coffres: state.cargo.coffres + 1 }), 'luma-btn luma-btn-coffre'),
-      makeBtn('-1 coffre', () => updateCargo({ ...state.cargo, coffres: Math.max(0, state.cargo.coffres - 1) }), 'luma-btn luma-btn-soft'),
-      makeBtn('+1 sac (10)', () => updateCargo({ ...state.cargo, sacs: state.cargo.sacs + 1 }), 'luma-btn luma-btn-sac'),
-      makeBtn('-1 sac', () => updateCargo({ ...state.cargo, sacs: Math.max(0, state.cargo.sacs - 1) }), 'luma-btn luma-btn-soft'),
-      makeBtn('+1 cristal (1)', () => updateCargo({ ...state.cargo, cristaux: state.cargo.cristaux + 1 }), 'luma-btn luma-btn-cristal'),
-      makeBtn('-1 cristal', () => updateCargo({ ...state.cargo, cristaux: Math.max(0, state.cargo.cristaux - 1) }), 'luma-btn luma-btn-soft')
+      makeBtn('+1 coffre (100)', () => updateCargo({ ...state.cargo, coffres: state.cargo.coffres + 1 }), 'luma-btn luma-btn-wood'),
+      makeBtn('-1 coffre', () => updateCargo({ ...state.cargo, coffres: Math.max(0, state.cargo.coffres - 1) }), 'luma-btn luma-btn-wood'),
+      makeBtn('+1 sac (10)', () => updateCargo({ ...state.cargo, sacs: state.cargo.sacs + 1 }), 'luma-btn luma-btn-wood'),
+      makeBtn('-1 sac', () => updateCargo({ ...state.cargo, sacs: Math.max(0, state.cargo.sacs - 1) }), 'luma-btn luma-btn-wood'),
+      makeBtn('+1 cristal (1)', () => updateCargo({ ...state.cargo, cristaux: state.cargo.cristaux + 1 }), 'luma-btn luma-btn-wood'),
+      makeBtn('-1 cristal', () => updateCargo({ ...state.cargo, cristaux: Math.max(0, state.cargo.cristaux - 1) }), 'luma-btn luma-btn-wood')
     );
-    root.appendChild(grpCompose);
 
     const grpExchange = document.createElement('div');
     grpExchange.className = 'luma-group';
     grpExchange.append(
-      makeBtn('Regrouper 10 cristaux → 1 sac', () => updateCargo(regrouperCristauxEnSac(state.cargo), true), 'luma-btn luma-btn-exchange'),
-      makeBtn('Regrouper 10 sacs → 1 coffre', () => updateCargo(regrouperSacsEnCoffre(state.cargo), true), 'luma-btn luma-btn-exchange'),
-      makeBtn('Casser 1 coffre → 10 sacs', () => updateCargo(casserCoffreEnSacs(state.cargo), true), 'luma-btn luma-btn-soft'),
-      makeBtn('Casser 1 sac → 10 cristaux', () => updateCargo(casserSacEnCristaux(state.cargo), true), 'luma-btn luma-btn-soft')
+      makeBtn(
+        'Regrouper 10 cristaux → 1 sac',
+        () => updateCargo(regrouperCristauxEnSac(state.cargo), true),
+        state.cargo.cristaux >= 10 ? 'luma-btn luma-btn-gold' : 'luma-btn luma-btn-wood'
+      ),
+      makeBtn(
+        'Regrouper 10 sacs → 1 coffre',
+        () => updateCargo(regrouperSacsEnCoffre(state.cargo), true),
+        state.cargo.sacs >= 10 ? 'luma-btn luma-btn-gold' : 'luma-btn luma-btn-wood'
+      ),
+      makeBtn('Casser 1 coffre → 10 sacs', () => updateCargo(casserCoffreEnSacs(state.cargo), true), 'luma-btn luma-btn-wood'),
+      makeBtn('Casser 1 sac → 10 cristaux', () => updateCargo(casserSacEnCristaux(state.cargo), true), 'luma-btn luma-btn-wood')
     );
-    root.appendChild(grpExchange);
 
-    const actions = document.createElement('div');
-    actions.className = 'luma-group';
-    actions.append(
+    const grpActions = document.createElement('div');
+    grpActions.className = 'luma-group';
+    grpActions.append(
       makeBtn(
         'Valider la cargaison',
         () => {
@@ -292,15 +316,15 @@ export function mountJ01Dom(
           }
           render();
         },
-        'luma-btn luma-btn-primary'
+        'luma-btn luma-btn-validate'
       ),
       makeBtn('Aide illustrée', () => {
         showHelp = !showHelp;
         render();
-      }),
+      }, 'luma-btn luma-btn-wood'),
       makeBtn('Lire l’aide (fr-FR)', () => {
         audio.speakInstruction(step.aideAudio);
-      }),
+      }, 'luma-btn luma-btn-wood'),
       makeBtn('Passer cette étape', () => {
         state.stepIndex += 1;
         if (state.stepIndex < steps.length) {
@@ -309,47 +333,53 @@ export function mountJ01Dom(
         feedbackText = 'Étape passée sans pénalité.';
         showHelp = false;
         render();
-      }),
+      }, 'luma-btn luma-btn-wood'),
       makeBtn('Pause', () => {
         paused = true;
         render();
-      }),
+      }, 'luma-btn luma-btn-wood')
+    );
+
+    const footer = document.createElement('div');
+    footer.className = 'luma-footer-strip';
+    const statusSpan = document.createElement('span');
+    statusSpan.setAttribute('role', 'status');
+    statusSpan.textContent = feedbackText || `Niveau ${activeClass} (${CLASS_META[activeClass].bornes})`;
+    const footerBtns = document.createElement('div');
+    footerBtns.className = 'luma-group-inline';
+    footerBtns.append(
       makeBtn(modeCalme ? 'Mode calme : activé' : 'Mode calme : désactivé', () => {
         modeCalme = !modeCalme;
         render();
-      }),
+      }, 'luma-btn luma-btn-mini'),
       makeBtn(state.modeAccompagne ? 'Version accompagnée : affichée' : 'Version accompagnée', () => {
         state.modeAccompagne = !state.modeAccompagne;
         render();
-      }),
+      }, 'luma-btn luma-btn-mini'),
       makeBtn('Retour à la carte / Sortir', () => {
         feedbackText = 'Retour libre à la carte de l’archipel (progression conservée).';
         render();
-      })
+      }, 'luma-btn luma-btn-mini')
     );
-    root.appendChild(actions);
+    footer.append(statusSpan, footerBtns);
+
+    board.append(grpCompose, grpExchange, grpActions, footer);
 
     if (showHelp) {
       const helpBox = document.createElement('p');
       helpBox.className = 'luma-callout luma-callout-help';
       helpBox.textContent = `Aide illustrée : ${step.aideIllustree}`;
-      root.appendChild(helpBox);
+      board.appendChild(helpBox);
     }
 
     if (state.modeAccompagne) {
       const accBox = document.createElement('p');
       accBox.className = 'luma-callout';
       accBox.textContent = `Pratique réelle accompagnée : ${step.versionAccompagnee}`;
-      root.appendChild(accBox);
+      board.appendChild(accBox);
     }
 
-    if (feedbackText) {
-      const fb = document.createElement('p');
-      fb.className = 'luma-callout luma-callout-status';
-      fb.setAttribute('role', 'status');
-      fb.textContent = feedbackText;
-      root.appendChild(fb);
-    }
+    root.appendChild(board);
   };
 
   render();
